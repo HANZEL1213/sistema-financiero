@@ -1,7 +1,107 @@
 <?php
 
+use App\Demo\DatosDemo;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+/*
+|--------------------------------------------------------------------------
+| Rutas del frontend
+|--------------------------------------------------------------------------
+| Cada ruta abre una vista de resources/views/modulos y le pasa datos
+| de ejemplo (app/Demo/DatosDemo.php). Cuando exista el backend, estas
+| funciones se cambian por controladores que manden los datos reales
+| con los mismos nombres de variables; las vistas no cambian.
+*/
+
+/* ---------- Acceso ---------- */
+Route::view('/login', 'modulos.auth.login')->name('login');
+
+/* ---------- Dashboard ---------- */
+Route::get('/', fn () => view('modulos.dashboard.index', [
+    'clientes'   => DatosDemo::clientes(),
+    'comisiones' => DatosDemo::comisiones(),
+    'socios'     => DatosDemo::socios(),
+    'buro'       => DatosDemo::buro(),
+    'prestamos'  => DatosDemo::prestamos(),
+    'panel'      => DatosDemo::dashboard(),
+]))->name('dashboard');
+
+/* ---------- Clientes ---------- */
+Route::get('/clientes', fn () => view('modulos.clientes.index', [
+    'clientes' => DatosDemo::clientes(),
+    'socios'   => DatosDemo::socios(),
+]))->name('clientes.index');
+
+Route::get('/clientes/{id}', function (string $id) {
+    $cliente = DatosDemo::cliente($id) ?? abort(404);
+
+    return view('modulos.clientes.show', [
+        'cliente'         => $cliente,
+        'historialSocios' => DatosDemo::historialSocios($id),
+        'carpetas'        => DatosDemo::carpetas($id),
+        'prestamos'       => DatosDemo::prestamosDe($id),
+        'rebajos'         => DatosDemo::rebajos($id),
+        'buro'            => DatosDemo::buroDe($id),
+        'referidos'       => DatosDemo::referidosDe($cliente['nombre']),
+        'socios'          => DatosDemo::socios(),
+        'bancos'          => DatosDemo::bancos(),
+    ]);
+})->name('clientes.show');
+
+Route::get('/clientes/{id}/carpetas/{carpeta}', function (string $id, string $carpeta) {
+    return view('modulos.carpetas.show', [
+        'cliente'  => DatosDemo::cliente($id) ?? abort(404),
+        'carpeta'  => DatosDemo::carpeta($id, $carpeta) ?? abort(404),
+        'archivos' => DatosDemo::archivos($id, $carpeta),
+    ]);
+})->name('carpetas.show');
+
+/* ---------- Préstamos ---------- */
+Route::get('/prestamos', fn () => view('modulos.prestamos.index', [
+    'prestamos' => DatosDemo::prestamos(),
+    'bancos'    => DatosDemo::bancos(),
+    'clientes'  => DatosDemo::clientes(),
+    'etapas'    => DatosDemo::etapasPrestamo(),
+]))->name('prestamos.index');
+
+/* ---------- Socios ---------- */
+Route::get('/socios', fn () => view('modulos.socios.index', [
+    'socios' => DatosDemo::socios(),
+]))->name('socios.index');
+
+/* ---------- Referidos ---------- */
+Route::get('/referidos', fn () => view('modulos.referidos.index', [
+    'referidos' => DatosDemo::referidos(),
+]))->name('referidos.index');
+
+/* ---------- Comisiones ---------- */
+Route::get('/comisiones', fn () => view('modulos.comisiones.index', [
+    'comisiones' => DatosDemo::comisiones(),
+]))->name('comisiones.index');
+
+/* ---------- Catálogos ---------- */
+Route::get('/buro', fn () => view('modulos.buro.index', [
+    'registros' => DatosDemo::buro(),
+]))->name('buro.index');
+
+Route::get('/bancos', fn () => view('modulos.bancos.index', [
+    'bancos' => DatosDemo::bancos(),
+]))->name('bancos.index');
+
+Route::get('/machotes', fn () => view('modulos.machotes.index', [
+    'machotes' => DatosDemo::machotes(),
+    'bancos'   => DatosDemo::bancos(),
+]))->name('machotes.index');
+
+/* ---------- Administración ---------- */
+Route::get('/configuracion', fn () => view('modulos.configuracion.index', [
+    'etapasProceso'  => DatosDemo::etapasProceso(),
+    'etapasPrestamo' => DatosDemo::etapasPrestamo(),
+    'estados'        => DatosDemo::estadosInternos(),
+    'codigosCic'     => DatosDemo::codigosCic(),
+    'tiposReferidor' => DatosDemo::tiposReferidor(),
+]))->name('configuracion.index');
+
+Route::get('/seguridad', fn () => view('modulos.seguridad.index', [
+    'usuarios' => DatosDemo::usuarios(),
+]))->name('seguridad.index');

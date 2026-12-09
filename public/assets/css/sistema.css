@@ -1,0 +1,13 @@
+/* ============================================================
+   ESTILOS PROPIOS DEL SISTEMA
+   ------------------------------------------------------------
+   Casi todo se hace con las clases de Tailwind que ya trae
+   assets/css/app.css. Aquí van solo detalles que no son clases.
+   ============================================================ */
+
+/* Oculta elementos de Alpine hasta que cargue (evita parpadeos) */
+[x-cloak] { display: none !important; }
+
+/* Barra de desplazamiento invisible (menú lateral) */
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
