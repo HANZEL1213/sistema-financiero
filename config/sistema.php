@@ -9,6 +9,8 @@
 |            'ruta'   = nombre de la ruta en routes/web.php
 |            'activo' = patrón para marcarla como activa (ej. clientes.*)
 |            'icono'  = componente de resources/views/components/svg
+|            'contador' = (opcional) número rojo al lado, viene de $contadores
+|                         (ver AppServiceProvider)
 | - colores: color de cada etiqueta según su valor.
 |            Colores disponibles: azul, verde, ambar, rojo, morado, gris.
 */
@@ -19,12 +21,14 @@ return [
         'sigla'  => 'SI',
         'nombre' => 'Asesoría Financiera',
         'lema'   => 'Gestión de clientes, referidos y comisiones',
+        'whatsapp' => '8888-0000',   // teléfono de contacto que ve el cliente en el formulario
     ],
 
     'menu' => [
         'Principal' => [
             ['texto' => 'Dashboard',  'ruta' => 'dashboard',          'activo' => 'dashboard',     'icono' => 'grid'],
             ['texto' => 'Clientes',   'ruta' => 'clientes.index',     'activo' => 'clientes.*',    'icono' => 'users'],
+            ['texto' => 'Solicitudes', 'ruta' => 'solicitudes.index', 'activo' => 'solicitudes.*', 'icono' => 'envelope', 'contador' => 'solicitudes'],
             ['texto' => 'Préstamos',  'ruta' => 'prestamos.index',    'activo' => 'prestamos.*',   'icono' => 'credit-card'],
             ['texto' => 'Socios',     'ruta' => 'socios.index',       'activo' => 'socios.*',      'icono' => 'user-circle'],
             ['texto' => 'Referidos',  'ruta' => 'referidos.index',    'activo' => 'referidos.*',   'icono' => 'link'],
@@ -94,6 +98,20 @@ return [
             'Cliente' => 'azul',
             'Socio'   => 'morado',
             'Externo' => 'gris',
+        ],
+        'enlace' => [
+            'Pendiente'   => 'gris',
+            'En progreso' => 'azul',
+            'Enviado'     => 'morado',
+            'Usado'       => 'verde',
+            'Vencido'     => 'ambar',
+            'Anulado'     => 'rojo',
+        ],
+        'solicitud' => [
+            'Por revisar'       => 'ambar',
+            'Corrección pedida' => 'azul',
+            'Aprobada'          => 'verde',
+            'Rechazada'         => 'rojo',
         ],
         'cuenta' => [
             'Activa'   => 'verde',

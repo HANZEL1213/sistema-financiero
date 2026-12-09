@@ -16,6 +16,23 @@ use Illuminate\Support\Facades\Route;
 /* ---------- Acceso ---------- */
 Route::view('/login', 'modulos.auth.login')->name('login');
 
+/* ---------- Formulario público que llena el cliente (sin iniciar sesión) ----------
+   Para probar: /registro/demo (formulario), /registro/usado y /registro/vencido.
+   En el backend, el {token} se busca en la tabla de enlaces y se valida que
+   no esté usado, vencido ni anulado. */
+Route::get('/registro/{token}', function (string $token) {
+    if (in_array($token, ['usado', 'vencido', 'anulado'])) {
+        return view('modulos.registro.no-disponible', ['motivo' => $token]);
+    }
+
+    return view('modulos.registro.formulario', [
+        'token'    => $token,
+        'opciones' => DatosDemo::opcionesRegistro(),
+    ]);
+})->name('registro.formulario');
+
+Route::view('/registro/{token}/gracias', 'modulos.registro.gracias')->name('registro.gracias');
+
 /* ---------- Dashboard ---------- */
 Route::get('/', fn () => view('modulos.dashboard.index', [
     'clientes'   => DatosDemo::clientes(),
@@ -55,6 +72,17 @@ Route::get('/clientes/{id}/carpetas/{carpeta}', function (string $id, string $ca
         'archivos' => DatosDemo::archivos($id, $carpeta),
     ]);
 })->name('carpetas.show');
+
+/* ---------- Solicitudes de registro (enlaces para clientes) ---------- */
+Route::get('/solicitudes', fn () => view('modulos.solicitudes.index', [
+    'solicitudes' => DatosDemo::solicitudes(),
+    'enlaces'     => DatosDemo::enlaces(),
+]))->name('solicitudes.index');
+
+Route::get('/solicitudes/{id}', fn (string $id) => view('modulos.solicitudes.show', [
+    'solicitud' => DatosDemo::solicitud($id) ?? abort(404),
+    'socios'    => DatosDemo::socios(),
+]))->name('solicitudes.show');
 
 /* ---------- Préstamos ---------- */
 Route::get('/prestamos', fn () => view('modulos.prestamos.index', [

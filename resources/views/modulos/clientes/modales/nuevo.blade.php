@@ -1,17 +1,14 @@
-{{-- Modal: nuevo cliente (con importación desde Google Forms) --}}
+{{-- Modal: nuevo cliente (escrito a mano por el asesor, o se le envía un enlace al cliente) --}}
 <x-modal id="nuevoCliente" titulo="Nuevo cliente" guardar="Guardar cliente" mensaje="Cliente creado (demo)" ancho="lg">
-    <x-nota color="azul">
-        <div class="mb-2 font-semibold">📥 Importar desde Google Forms / TXT</div>
-        <p class="mb-3 text-xs">Pega la respuesta del formulario (una línea por dato, “Clave: valor”) o sube el archivo .txt/.csv.</p>
-        <x-ui.textarea rows="3" placeholder="Nombre: Juan&#10;Apellidos: Pérez Mora&#10;Cédula: 1-1111-2222" class="bg-white dark:bg-gray-900" />
-        <div class="mt-3 flex flex-wrap gap-2">
-            <x-ui.button variant="outline" size="sm" @click="$store.aviso.mostrar('Datos importados al formulario (demo)')">Procesar texto</x-ui.button>
-            <x-ui.button variant="outline" size="sm" as="label" class="cursor-pointer">
-                <x-svg.paper-clip class="size-4" /> Subir .txt/.csv
-                <input type="file" accept=".txt,.csv" class="hidden" @change="$store.aviso.mostrar('Archivo leído (demo)')">
-            </x-ui.button>
-        </div>
-    </x-nota>
+    {{-- Atajo: que el cliente llene sus datos él mismo desde el celular --}}
+    <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-brand-200 bg-brand-50 px-4 py-3 dark:border-brand-500/30 dark:bg-brand-500/10">
+        <p class="text-sm text-brand-800 dark:text-brand-300">
+            <b>¿Prefiere que el cliente llene sus datos?</b> Envíele un enlace y él mismo los completa desde el celular, con fotos de la cédula.
+        </p>
+        <x-ui.button type="button" size="sm" @click="$store.modal.abrir('generarEnlace')">
+            <x-svg.link class="size-4" /> Generar enlace
+        </x-ui.button>
+    </div>
 
     @include('modulos.clientes.partials.campos-cliente')
 

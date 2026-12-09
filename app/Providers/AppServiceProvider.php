@@ -30,5 +30,10 @@ class AppServiceProvider extends ServiceProvider
         // Usuario con sesión iniciada, disponible en todas las vistas como $usuario
         // (por ahora es de ejemplo; luego será auth()->user()).
         View::share('usuario', DatosDemo::usuario());
+
+        // Números que se muestran en el menú lateral (ej. solicitudes por revisar)
+        View::share('contadores', [
+            'solicitudes' => count(DatosDemo::solicitudes()),
+        ]);
     }
 }

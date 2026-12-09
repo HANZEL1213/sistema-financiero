@@ -49,6 +49,9 @@
                                     <x-dynamic-component :component="'svg.' . $opcion['icono']" class="size-6" />
                                 </span>
                                 <span x-show="{{ $abierto }}" class="menu-item-text">{{ $opcion['texto'] }}</span>
+                                @if (! empty($opcion['contador']) && ! empty($contadores[$opcion['contador']]))
+                                    <span x-show="{{ $abierto }}" class="ms-auto inline-flex min-w-5 items-center justify-center rounded-full bg-red-500 px-1.5 text-[10px] font-bold text-white">{{ $contadores[$opcion['contador']] }}</span>
+                                @endif
                             </a>
                         </li>
                     @endforeach

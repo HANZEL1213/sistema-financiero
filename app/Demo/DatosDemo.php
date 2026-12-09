@@ -383,4 +383,100 @@ class DatosDemo
             ['tipo' => 'Externo temporal', 'cuenta' => false, 'color' => 'gris', 'descripcion' => 'Solo para comisión manual'],
         ];
     }
+
+    /* ============================================================
+       REGISTRO POR ENLACE (el cliente llena su propio formulario)
+       ============================================================ */
+
+    /* Enlaces de registro generados.
+       estado: Pendiente | En progreso | Enviado | Usado | Vencido | Anulado */
+    public static function enlaces(): array
+    {
+        return [
+            ['id' => 'ENL-006', 'token' => 'demo', 'para' => 'Karla Solano', 'telefono' => '8712-3344', 'generado' => 'hoy 09:40', 'vence' => '12/12/2026 09:40', 'estado' => 'Pendiente', 'avance' => 0, 'por' => 'Carlos Rodríguez'],
+            ['id' => 'ENL-005', 'token' => 'demo', 'para' => 'Diego Araya', 'telefono' => '8655-1020', 'generado' => 'ayer 16:05', 'vence' => '11/12/2026 16:05', 'estado' => 'En progreso', 'avance' => 3, 'por' => 'Carlos Rodríguez'],
+            ['id' => 'ENL-004', 'token' => 'demo', 'para' => 'Ana Lucía Méndez', 'telefono' => '8890-4512', 'generado' => '07/12/2026', 'vence' => '10/12/2026', 'estado' => 'Enviado', 'avance' => 6, 'por' => 'Carlos Rodríguez'],
+            ['id' => 'ENL-003', 'token' => 'demo', 'para' => 'Carlos Pérez Vega', 'telefono' => '8301-7788', 'generado' => '06/12/2026', 'vence' => '09/12/2026', 'estado' => 'Enviado', 'avance' => 6, 'por' => 'María Jiménez'],
+            ['id' => 'ENL-002', 'token' => 'vencido', 'para' => 'Mario Quesada', 'telefono' => '8999-1122', 'generado' => '01/12/2026', 'vence' => '04/12/2026', 'estado' => 'Vencido', 'avance' => 2, 'por' => 'Carlos Rodríguez'],
+            ['id' => 'ENL-001', 'token' => 'usado', 'para' => 'Luis Ramírez', 'telefono' => '8444-3322', 'generado' => '28/10/2026', 'vence' => '31/10/2026', 'estado' => 'Usado', 'avance' => 6, 'por' => 'Carlos Rodríguez'],
+        ];
+    }
+
+    /* Solicitudes enviadas por clientes, pendientes de revisión.
+       estado: Por revisar | Corrección pedida */
+    public static function solicitudes(): array
+    {
+        return [
+            [
+                'id' => 'SOL-002', 'enlace' => 'ENL-004', 'enviado' => 'hoy 08:42', 'estado' => 'Por revisar',
+                'nombre' => 'Ana Lucía', 'apellidos' => 'Méndez Castro', 'cedula' => '7-0245-0981', 'telefono' => '8890-4512',
+                'cedulaRepetida' => false,
+                'fotos' => ['frente' => 'assets/images/demo/cedula-frente.svg', 'reverso' => 'assets/images/demo/cedula-reverso.svg'],
+                'secciones' => [
+                    'Datos personales' => [
+                        'Fecha de nacimiento' => '22/06/1975', 'Estado civil' => 'Divorciado(a)',
+                        'Provincia' => 'Limón', 'Cantón' => 'Siquirres', 'Distrito' => 'Pacuarito',
+                        'Dirección de domicilio' => 'Urbanización El Mango, casa 12', 'Otras señas' => 'Portón verde, frente al parque',
+                        '¿Posee casa propia?' => 'Sí', 'Años de vivir en el domicilio' => '14', '¿Posee vehículo propio?' => 'No',
+                    ],
+                    'Trabajo e ingresos' => [
+                        'Grado académico' => 'Secundaria completa', 'Profesión u ocupación' => 'Asistente administrativa',
+                        'Tipo de ingreso' => 'Asalariado', 'Lugar de trabajo' => 'Municipalidad de Siquirres',
+                        'Actividad de la empresa' => 'Sector público', 'Dirección del lugar de trabajo' => 'Siquirres centro',
+                        'Ingreso bruto mensual' => '₡780 000', 'Ingreso neto mensual' => '₡640 000',
+                    ],
+                    'Contacto y banco' => [
+                        'Correo electrónico' => 'analu.mendez@correo.com', 'Teléfono de casa' => '2768-5530', 'Teléfono del trabajo' => '2768-0101',
+                        'Banco donde recibe su salario' => 'BCR', '¿Podría trasladar su salario a otro banco si el trámite lo pide?' => 'Sí',
+                    ],
+                ],
+            ],
+            [
+                'id' => 'SOL-001', 'enlace' => 'ENL-003', 'enviado' => 'ayer 19:15', 'estado' => 'Por revisar',
+                'nombre' => 'Carlos', 'apellidos' => 'Pérez Vega', 'cedula' => '1-1567-0234', 'telefono' => '8301-7788',
+                'cedulaRepetida' => false,
+                'fotos' => ['frente' => 'assets/images/demo/cedula-frente.svg', 'reverso' => null],
+                'secciones' => [
+                    'Datos personales' => [
+                        'Fecha de nacimiento' => '03/09/1990', 'Estado civil' => 'Soltero(a)',
+                        'Provincia' => 'Limón', 'Cantón' => 'Guácimo', 'Distrito' => 'Guácimo',
+                        'Dirección de domicilio' => 'Barrio La Colina', 'Otras señas' => '',
+                        '¿Posee casa propia?' => 'No', 'Años de vivir en el domicilio' => '3', '¿Posee vehículo propio?' => 'Sí',
+                    ],
+                    'Trabajo e ingresos' => [
+                        'Grado académico' => 'Técnico', 'Profesión u ocupación' => 'Mecánico',
+                        'Tipo de ingreso' => 'Independiente', 'Lugar de trabajo' => 'Taller propio',
+                        'Actividad de la empresa' => 'Mecánica automotriz', 'Dirección del lugar de trabajo' => 'Guácimo, 100 m sur del Banco Nacional',
+                        'Ingreso bruto mensual' => '₡950 000', 'Ingreso neto mensual' => '',
+                    ],
+                    'Contacto y banco' => [
+                        'Correo electrónico' => '', 'Teléfono de casa' => '', 'Teléfono del trabajo' => '2716-4420',
+                        'Banco donde recibe su salario' => 'Banco Nacional', '¿Podría trasladar su salario a otro banco si el trámite lo pide?' => 'No estoy seguro',
+                    ],
+                ],
+            ],
+        ];
+    }
+
+    public static function solicitud(string $id): ?array
+    {
+        foreach (self::solicitudes() as $solicitud) {
+            if ($solicitud['id'] === $id) {
+                return $solicitud;
+            }
+        }
+
+        return null;
+    }
+
+    /* Listas para el formulario del cliente */
+    public static function opcionesRegistro(): array
+    {
+        return [
+            'provincias' => ['San José', 'Alajuela', 'Cartago', 'Heredia', 'Guanacaste', 'Puntarenas', 'Limón'],
+            'estadoCivil' => ['Soltero(a)', 'Casado(a)', 'Unión libre', 'Divorciado(a)', 'Viudo(a)'],
+            'grados' => ['Primaria', 'Secundaria incompleta', 'Secundaria completa', 'Técnico', 'Universidad incompleta', 'Bachillerato universitario', 'Licenciatura o más'],
+            'bancos' => ['Banco Nacional', 'BCR', 'Banco Popular', 'BAC Credomatic', 'Scotiabank', 'Davivienda', 'Promerica', 'Otro'],
+        ];
+    }
 }
