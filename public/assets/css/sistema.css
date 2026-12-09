@@ -5,6 +5,16 @@
    assets/css/app.css. Aquí van solo detalles que no son clases.
    ============================================================ */
 
+/* Fuente de la plantilla (Outfit), guardada en public/assets/fonts
+   para no depender de Google Fonts (carga más rápido y sin internet) */
+@font-face {
+    font-family: 'Outfit';
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url('../fonts/outfit.woff2') format('woff2');
+}
+
 /* Oculta elementos de Alpine hasta que cargue (evita parpadeos) */
 [x-cloak] { display: none !important; }
 

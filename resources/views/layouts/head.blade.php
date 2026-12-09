@@ -7,6 +7,9 @@
 
 <link rel="icon" href="{{ asset('favicon.ico') }}">
 
+{{-- Fuente: se precarga para que el texto aparezca de una vez --}}
+<link rel="preload" href="{{ asset('assets/fonts/outfit.woff2') }}" as="font" type="font/woff2" crossorigin>
+
 {{-- Estilos de la plantilla (TailAdmin + clases del sistema) --}}
 <link rel="stylesheet" href="{{ asset('assets/css/app.css') }}">
 {{-- Estilos propios del sistema --}}
