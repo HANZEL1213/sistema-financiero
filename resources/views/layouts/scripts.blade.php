@@ -4,6 +4,11 @@
 <script src="{{ asset('assets/js/sistema/stores.js') }}"></script>
 <script src="{{ asset('assets/js/sistema/componentes.js') }}"></script>
 
+{{-- Precarga de páginas al pasar el mouse (Firefox/Safari) --}}
+@if (config('sistema.precarga'))
+<script src="{{ asset('assets/js/sistema/navegacion.js') }}" defer></script>
+@endif
+
 {{-- 2. JS propio de cada vista: @push('scripts') --}}
 @stack('scripts')
 

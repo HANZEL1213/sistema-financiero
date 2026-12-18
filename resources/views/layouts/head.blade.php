@@ -11,9 +11,31 @@
 <link rel="preload" href="{{ asset('assets/fonts/outfit.woff2') }}" as="font" type="font/woff2" crossorigin>
 
 {{-- Estilos de la plantilla (TailAdmin + clases del sistema) --}}
-<link rel="stylesheet" href="{{ asset('assets/css/app.css') }}">
+{{-- Se usa la versión reducida (app.min.css) si existe. Para volver a la original:
+     poner SISTEMA_CSS_MIN=false en .env (o borrar public/assets/css/app.min.css) --}}
+@php
+    $cssApp = config('sistema.css_min') && file_exists(public_path('assets/css/app.min.css')) ? 'app.min.css' : 'app.css';
+@endphp
+<link rel="stylesheet" href="{{ asset('assets/css/' . $cssApp) }}?v={{ filemtime(public_path('assets/css/' . $cssApp)) }}">
 {{-- Estilos propios del sistema --}}
-<link rel="stylesheet" href="{{ asset('assets/css/sistema.css') }}">
+<link rel="stylesheet" href="{{ asset('assets/css/sistema.css') }}?v={{ filemtime(public_path('assets/css/sistema.css')) }}">
+
+{{-- Navegación rápida: el navegador precarga la página al pasar el mouse por un enlace.
+     Apagar: SISTEMA_PRECARGA=false en .env (Firefox/Safari: assets/js/sistema/navegacion.js) --}}
+@if (config('sistema.precarga'))
+<script type="speculationrules">
+{
+    "prerender": [{
+        "where": { "and": [
+            { "href_matches": "/*" },
+            { "not": { "href_matches": "/logout" } },
+            { "not": { "selector_matches": "[target=_blank], [download], [data-sin-precarga]" } }
+        ]},
+        "eagerness": "moderate"
+    }]
+}
+</script>
+@endif
 
 {{-- Estilos propios de una vista: @push('estilos') --}}
 @stack('estilos')
