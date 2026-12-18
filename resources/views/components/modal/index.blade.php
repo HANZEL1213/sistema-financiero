@@ -20,7 +20,7 @@
      @keydown.escape.window="$store.modal.cerrar()"
      class="fixed inset-0 z-[99999] flex items-start justify-center overflow-y-auto bg-gray-900/50 p-4 backdrop-blur-[2px] sm:items-center">
     <div class="absolute inset-0" @click="$store.modal.cerrar()"></div>
-    <form @submit.prevent="$store.modal.guardar(@js($mensaje))"
+    <form @submit.prevent="$store.modal.guardar(@js($mensaje))" @input="$store.modal.sucio = true"
           class="relative my-8 w-full {{ $anchos[$ancho] ?? $anchos['md'] }} rounded-2xl bg-white shadow-theme-xl dark:bg-gray-900"
           {{ $attributes }}>
         <div class="flex items-start justify-between gap-4 border-b border-gray-100 px-6 py-4 dark:border-gray-800">

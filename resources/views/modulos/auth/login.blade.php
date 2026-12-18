@@ -30,7 +30,7 @@
                 <a href="#" class="text-brand-500 hover:underline">¿Olvidaste tu contraseña?</a>
             </div>
 
-            <x-ui.button type="submit" class="w-full">Iniciar sesión</x-ui.button>
+            <x-ui.button type="submit" class="w-full" data-ocupado="Entrando…">Iniciar sesión</x-ui.button>
         </form>
 
         <p class="mt-6 text-center text-xs text-gray-400">Prototipo visual · cualquier dato te deja entrar</p>

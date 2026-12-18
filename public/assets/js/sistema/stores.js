@@ -54,23 +54,35 @@ document.addEventListener('alpine:init', () => {
     Alpine.store('modal', {
         abierto: null,
         datos: {},
+        sucio: false,        // true = el usuario escribió algo y aún no guarda (avisa antes de salir)
+        guardando: false,    // true = hay un guardado en curso (evita doble clic)
 
         abrir(id, datos = {}) {
             this.datos = datos;
+            this.sucio = false;
             this.abierto = id;
             document.body.classList.add('overflow-hidden');
         },
         cerrar() {
             this.abierto = null;
+            this.sucio = false;
             document.body.classList.remove('overflow-hidden');
         },
         esta(id) {
             return this.abierto === id;
         },
-        /* Usado por los formularios de los modales (solo frontend) */
+        /* Usado por los formularios de los modales (solo frontend).
+           Simula la espera del servidor para que se vea el estado "Guardando…".
+           En el backend: reemplazar el setTimeout por la petición (fetch/axios)
+           y cerrar el modal cuando responda bien. */
         guardar(mensaje = 'Guardado correctamente (demo)') {
-            this.cerrar();
-            Alpine.store('aviso').mostrar(mensaje);
+            if (this.guardando) return;
+            this.guardando = true;
+            setTimeout(() => {
+                this.guardando = false;
+                this.cerrar();
+                Alpine.store('aviso').mostrar(mensaje);
+            }, 600);
         },
     });
 
