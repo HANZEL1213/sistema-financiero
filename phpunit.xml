@@ -23,9 +23,13 @@
         <env name="BCRYPT_ROUNDS" value="4"/>
         <env name="BROADCAST_CONNECTION" value="null"/>
         <env name="CACHE_STORE" value="array"/>
-        <env name="DB_CONNECTION" value="sqlite"/>
-        <env name="DB_DATABASE" value=":memory:"/>
+        <!-- La base es PostgreSQL (triggers y enums no existen en SQLite). Usa la conexión del .env;
+             las pruebas trabajan dentro de una transacción que se deshace al terminar.
+             Para una base aparte: DB_DATABASE=si_asesoria_pruebas (ver base-de-datos/reconstruir-base.ps1). -->
+        <env name="DB_CONNECTION" value="pgsql"/>
         <env name="DB_URL" value=""/>
+        <!-- Las pruebas no deben depender del LOGIN_ACTIVO del .env de cada persona -->
+        <env name="LOGIN_ACTIVO" value="true"/>
         <env name="MAIL_MAILER" value="array"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>

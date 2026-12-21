@@ -60,9 +60,17 @@
                     <a href="{{ route('configuracion.index') }}" class="mt-1 flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-white/5">
                         <x-svg.gear class="size-5" /> Configuración
                     </a>
-                    <a href="{{ route('login') }}" class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10">
-                        <x-svg.log-out class="size-5" /> Cerrar sesión
-                    </a>
+                    @if (\App\Http\Middleware\AccesoSistema::loginObligatorio())
+                        {{-- Cerrar sesión es POST (con @csrf) para que nadie pueda cerrarla con solo un enlace --}}
+                        <form action="{{ route('logout') }}" method="post">
+                            @csrf
+                            <button type="submit" class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-start text-sm text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10">
+                                <x-svg.log-out class="size-5" /> Cerrar sesión
+                            </button>
+                        </form>
+                    @else
+                        <p class="px-3 py-2 text-xs text-amber-600">Modo sin inicio de sesión (LOGIN_ACTIVO=false)</p>
+                    @endif
                 </div>
             </div>
         </div>

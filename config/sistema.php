@@ -25,6 +25,10 @@ return [
     'css_min'  => env('SISTEMA_CSS_MIN', true),
     'precarga' => env('SISTEMA_PRECARGA', true),
 
+    // Interruptor del inicio de sesión (solo para desarrollar). LOGIN_ACTIVO=false en el .env
+    // deja entrar a todas las pantallas sin login. En producción se ignora (ver AccesoSistema).
+    'login_activo' => env('LOGIN_ACTIVO', true),
+
     'marca' => [
         'sigla'  => 'SI',
         'nombre' => 'Asesoría Financiera',
