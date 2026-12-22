@@ -8,7 +8,7 @@
 <head>
     @include('layouts.head')
 </head>
-<body class="h-full bg-gray-50 dark:bg-gray-950">
+<body class="si-fondo-acceso h-full">
     @yield('contenido')
 
     <x-aviso />

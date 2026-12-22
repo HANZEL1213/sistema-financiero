@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320" preserveAspectRatio="none">
+  <!-- Barras y línea de crecimiento, muy suaves, para el pie de la pantalla de acceso -->
+  <g fill="#465fff" fill-opacity="0.07">
+    <rect x="40" y="250" width="70" height="70" rx="6"/>
+    <rect x="170" y="225" width="70" height="95" rx="6"/>
+    <rect x="300" y="238" width="70" height="82" rx="6"/>
+    <rect x="430" y="200" width="70" height="120" rx="6"/>
+    <rect x="560" y="212" width="70" height="108" rx="6"/>
+    <rect x="690" y="175" width="70" height="145" rx="6"/>
+    <rect x="820" y="188" width="70" height="132" rx="6"/>
+    <rect x="950" y="145" width="70" height="175" rx="6"/>
+    <rect x="1080" y="158" width="70" height="162" rx="6"/>
+    <rect x="1210" y="110" width="70" height="210" rx="6"/>
+    <rect x="1340" y="85" width="70" height="235" rx="6"/>
+  </g>
+  <polyline fill="none" stroke="#465fff" stroke-opacity="0.28" stroke-width="3" stroke-linejoin="round"
+    vector-effect="non-scaling-stroke"
+    points="0,236 75,225 205,198 335,210 465,170 595,182 725,142 855,156 985,110 1115,124 1245,74 1375,48 1440,40"/>
+</svg>

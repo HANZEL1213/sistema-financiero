@@ -81,3 +81,19 @@
     .si-progreso__barra, .si-red { transition: none; }
     [data-dashboard-chart], [data-others-chart], .si-red--sacudir { animation: none !important; }
 }
+
+/* ---------- Fondo de la pantalla de acceso ----------
+   Cuadrícula fina (como hoja de cálculo) y un gráfico suave abajo.
+   Para quitarlo: borrar la clase si-fondo-acceso de layouts/auth.blade.php */
+.si-fondo-acceso {
+    background-color: #f3f5fb;
+    background-image:
+        url('../images/fondo-acceso.svg'),
+        linear-gradient(rgba(70, 95, 255, .07) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(70, 95, 255, .07) 1px, transparent 1px);
+    background-position: bottom center, center, center;
+    background-repeat: no-repeat, repeat, repeat;
+    background-size: 100% 40vh, 40px 40px, 40px 40px;
+    background-attachment: fixed;
+}
+.dark .si-fondo-acceso, .dark.si-fondo-acceso { background-color: #0b1020; }
