@@ -11,63 +11,92 @@
 ![Estado](https://img.shields.io/badge/estado-frontend_con_datos_demo-F79009)
 ![Licencia](https://img.shields.io/badge/licencia-MIT-12B76A)
 
-[Visión general](#-visión-general) ·
-[Módulos](#-módulos) ·
-[Instalación](#-instalación) ·
-[Arquitectura](#-arquitectura) ·
-[Guía de desarrollo](#-guía-de-desarrollo) ·
-[Hoja de ruta](#-hoja-de-ruta)
+[Equipo y enlaces](#equipo-y-enlaces) ·
+[Stack](#stack-tecnológico) ·
+[Requisitos](#requisitos-previos) ·
+[Instalación](#instalación-y-ejecución-local) ·
+[Pruebas](#pruebas) ·
+[Estructura](#estructura-del-proyecto)
 
 </div>
 
 ---
 
-## 📌 Visión general
+El sistema permite a un equipo de asesores financieros seguir el ciclo completo de cada cliente en un solo lugar: desde que llena su formulario de registro hasta que un banco aprueba su préstamo y se pagan las comisiones a socios y referidores.
 
-**SI · Asesoría Financiera** es una aplicación web para que un equipo de asesores financieros lleve el ciclo completo de cada cliente: desde que llena un formulario de registro hasta que su préstamo es aprobado por un banco y se pagan las comisiones a socios y referidores.
+Dentro de la empresa sirve para:
 
-El sistema cubre:
-
-- **Captación:** el asesor genera un enlace único y el cliente completa un formulario público de 6 pasos, sin iniciar sesión.
-- **Gestión del cliente:** ficha completa con datos personales, carpetas de documentos, socios asignados, buró de crédito, préstamos y rebajos.
-- **Seguimiento de préstamos:** cada solicitud por cliente y banco, con etapas e historial de cambios.
-- **Red comercial:** socios, referidos y el cálculo de comisiones pendientes y pagadas.
-- **Catálogos y administración:** bancos, machotes (plantillas de documentos), códigos del buró, etapas, estados y usuarios con permisos.
+- **Captar clientes** con un enlace único y un formulario público por pasos.
+- **Gestionar la ficha** de cada cliente: datos, documentos, socios asignados y buró de crédito.
+- **Dar seguimiento a los préstamos** por banco y etapa.
+- **Controlar la red comercial:** socios, referidos y comisiones.
 
 > [!IMPORTANT]
-> **Estado actual del proyecto: frontend completo con datos de ejemplo.**
-> Todas las pantallas están construidas y funcionan, pero leen sus datos de `app/Demo/DatosDemo.php` en lugar de una base de datos. El backend (modelos, migraciones, controladores y autenticación) es la siguiente fase. Las vistas se diseñaron para **no cambiar** cuando eso ocurra; ver [Conectar el backend real](#conectar-el-backend-real).
+> En la rama `main` las pantallas funcionan con **datos de ejemplo** (`app/Demo/DatosDemo.php`) y no hay inicio de sesión real. El backend base (modelos, autenticación y bitácora) se está desarrollando en la rama `kendall-changes`.
 
----
+## Equipo y Enlaces
 
-## 🧩 Módulos
+- **Equipo responsable:** [HANZEL1213](https://github.com/HANZEL1213) y [CodedBySibaja](https://github.com/CodedBySibaja)
+- **Canal de comunicación:** por definir
+- **Tablero de tareas:** por definir
+- **Documentación:** este README
+- **Repositorio:** <https://github.com/HANZEL1213/sistema-financiero>
+- **Entornos:**
+  - Local: <http://localhost:8000>
+  - Staging: por definir
+  - Producción: por definir
 
-| Módulo | Ruta | Qué permite hacer |
+## Stack Tecnológico
+
+| Capa | Tecnología | Versión |
 | --- | --- | --- |
-| **Dashboard** | `/` | KPIs, gráficos de préstamos por mes y por banco, clientes por etapa, cartera, meta mensual, top de socios, pendientes y alertas del buró. |
-| **Clientes** | `/clientes` | Listado con búsqueda y filtros por etapa, socio y referidor. Alta, edición, eliminación y acceso rápido por WhatsApp. |
-| **Ficha de cliente** | `/clientes/{id}` | Pestañas de datos, carpetas, préstamos, buró, referidos y rebajos, con historial de socios asignados. |
-| **Carpetas** | `/clientes/{id}/carpetas/{carpeta}` | Archivos de cada carpeta del cliente, con zona de carga. |
-| **Solicitudes** | `/solicitudes` | Enlaces de registro generados y solicitudes recibidas. Revisión, aprobación, corrección o rechazo. |
-| **Préstamos** | `/prestamos` | Seguimiento por cliente y banco, cambio de etapa e historial. |
-| **Socios** | `/socios` | Alta y edición de socios que gestionan clientes. |
-| **Referidos** | `/referidos` | Personas referidas y su estado (en gestión, convertido, descartado). |
-| **Comisiones** | `/comisiones` | Comisiones por pagar, pagadas o canceladas. |
-| **Buró de crédito** | `/buro` | Registros del buró por cliente, con nivel de riesgo. |
-| **Bancos** | `/bancos` | Catálogo de bancos y sus documentos requeridos. |
-| **Machotes** | `/machotes` | Plantillas de documentos por banco. |
-| **Configuración** | `/configuracion` | Etapas del proceso y del préstamo, estados internos, códigos CIC y tipos de referidor. |
-| **Seguridad y acceso** | `/seguridad` | Usuarios y matriz de permisos. |
-| **Login** | `/login` | Pantalla de acceso. |
-| **Formulario público** | `/registro/{token}` | Formulario que llena el cliente con el enlace recibido. |
+| Lenguaje | PHP | 8.3 o superior |
+| Framework | Laravel | 13.46.0 (según `composer.lock`) |
+| Vistas | Blade con componentes reutilizables | incluido en Laravel |
+| Estilos | Tailwind CSS sobre la plantilla TailAdmin | 4 |
+| Interactividad | Alpine.js | 3 |
+| Gráficos | ApexCharts | carga bajo demanda |
+| Build | Vite con `laravel-vite-plugin` | 8 y 3 |
+| Base de datos | SQLite (configuración actual de `main`) | 3 |
+| Pruebas | PHPUnit | 12 |
+| Estilo de código | Laravel Pint | 1 |
 
-### Formulario de registro del cliente
+No se usan servicios externos como Redis, colas o almacenamiento en la nube.
 
-El asesor genera un enlace desde **Solicitudes**. El cliente lo abre sin iniciar sesión y recorre una bienvenida más seis pasos: cédula (con foto), datos personales, contacto, domicilio, trabajo y revisión final. Al enviar, ve una página de agradecimiento.
+## Requisitos Previos
 
-Lo que corresponde al asesor (referido, socios, etapa y estado) **no se pregunta al cliente**: se completa al revisar la solicitud.
+- PHP **8.3** o superior, con las extensiones habituales de Laravel y `pdo_sqlite`
+- [Composer](https://getcomposer.org) 2
+- [Node.js](https://nodejs.org) 20.19 o superior, con npm
+- [Git](https://git-scm.com)
+- Permiso de colaborador en el repositorio para subir cambios
 
-Para probar los distintos estados del enlace en local:
+## Instalación y Ejecución Local
+
+1. Clonar el repositorio:
+
+   ```bash
+   git clone https://github.com/HANZEL1213/sistema-financiero.git
+   cd sistema-financiero
+   ```
+
+2. Instalar y configurar todo:
+
+   ```bash
+   composer setup
+   ```
+
+   Este comando instala las dependencias de PHP y Node, crea el archivo `.env`, genera la clave de la aplicación, ejecuta las migraciones y compila los assets.
+
+3. Levantar el servidor:
+
+   ```bash
+   php artisan serve
+   ```
+
+4. Abrir <http://localhost:8000>.
+
+Para probar el formulario público del cliente:
 
 | URL | Resultado |
 | --- | --- |
@@ -76,213 +105,36 @@ Para probar los distintos estados del enlace en local:
 | `/registro/vencido` | Enlace vencido |
 | `/registro/anulado` | Enlace anulado |
 
----
-
-## 🛠 Stack tecnológico
-
-| Capa | Tecnología |
-| --- | --- |
-| Backend | PHP 8.3+ · Laravel 13 |
-| Vistas | Blade con componentes anónimos reutilizables |
-| Estilos | Tailwind CSS 4 sobre la plantilla TailAdmin · modo claro y oscuro |
-| Interactividad | Alpine.js (stores globales y componentes propios) |
-| Gráficos | ApexCharts, cargados por gráfico bajo demanda |
-| Build | Vite 8 con `laravel-vite-plugin` |
-| Pruebas | PHPUnit 12 |
-| Calidad de código | Laravel Pint |
-| Fuente | Outfit, servida localmente (sin depender de Google Fonts) |
-
----
-
-## 🚀 Instalación
-
-### Requisitos
-
-- PHP **8.3** o superior, con las extensiones habituales de Laravel
-- [Composer](https://getcomposer.org) 2
-- [Node.js](https://nodejs.org) 20.19 o superior y npm
-- SQLite (incluido con PHP) para el entorno por defecto
-
-### Puesta en marcha rápida
+## Pruebas
 
 ```bash
-git clone https://github.com/HANZEL1213/sistema-financiero.git
-cd sistema-financiero
-
-composer setup
+php artisan test
 ```
 
-`composer setup` instala dependencias de PHP y Node, crea el archivo `.env` a partir de `.env.example`, genera la clave de la aplicación, ejecuta las migraciones y compila los assets.
+Antes de subir cambios también se recomienda aplicar el estilo de código con `vendor/bin/pint`.
 
-### Ejecutar en desarrollo
-
-```bash
-composer dev
-```
-
-Si prefieres levantar solo el servidor de PHP:
-
-```bash
-php artisan serve
-```
-
-Abre <http://localhost:8000>.
-
-> [!NOTE]
-> Las pantallas no requieren base de datos para mostrarse, porque usan datos de ejemplo. No hay un login que bloquee el acceso en esta fase: la sesión simulada es **Carlos Rodríguez · Super admin**.
-
-### Comandos útiles
-
-| Comando | Descripción |
-| --- | --- |
-| `composer dev` | Entorno de desarrollo. |
-| `composer test` | Limpia la configuración y ejecuta las pruebas. |
-| `php artisan test` | Ejecuta las pruebas de PHPUnit. |
-| `vendor/bin/pint` | Aplica el estilo de código del proyecto. |
-| `npm run build` | Compila los assets con Vite. |
-| `php artisan optimize` | Cachea configuración, rutas, vistas y eventos (recomendado en producción). |
-
----
-
-## 🏗 Arquitectura
-
-### Estructura del proyecto
+## Estructura del Proyecto
 
 ```text
 sistema-financiero/
-├── app/
-│   ├── Demo/DatosDemo.php        # Datos de ejemplo que alimentan todas las vistas
-│   ├── Providers/                # Comparte $usuario y $contadores con todas las vistas
-│   ├── Support/                  # Utilidades: variantes de UI, fusión de clases Tailwind, i18n
-│   └── View/Components/          # Componentes de vista con clase
-├── config/
-│   └── sistema.php               # Marca, menú lateral, paleta de colores y colores por estado
-├── public/assets/
-│   ├── css/                      # app.css (plantilla) y sistema.css (estilos propios)
-│   ├── js/
-│   │   ├── sistema/              # stores.js y componentes.js (Alpine)
-│   │   ├── modulos/              # JS específico: registro.js, enlaces.js
-│   │   └── chunks/               # Gráficos y librerías cargadas bajo demanda
-│   ├── fonts/ · images/
+├── app/Demo/DatosDemo.php   # Datos de ejemplo de todas las vistas
+├── config/sistema.php       # Marca, menú lateral y colores
+├── public/assets/           # CSS, JavaScript, fuentes e imágenes
 ├── resources/views/
-│   ├── layouts/                  # app (con menú), auth, publico, head, header, sidebar, footer
-│   ├── components/               # Biblioteca de componentes: ui/, svg/, formulario/, tabla/, modal/...
-│   └── modulos/                  # Una carpeta por módulo, con partials/ y modales/
-├── routes/web.php                # Rutas del frontend
-└── tests/                        # Pruebas
+│   ├── layouts/             # Plantillas base
+│   ├── components/          # Componentes reutilizables
+│   └── modulos/             # Una carpeta por módulo
+├── routes/web.php           # Rutas
+└── tests/                   # Pruebas
 ```
 
-### Flujo de una pantalla
+## Contribuir
 
-```mermaid
-flowchart LR
-    R[routes/web.php] -->|datos| D[DatosDemo]
-    R -->|view + variables| V[resources/views/modulos/*]
-    V --> L[layouts/app]
-    L --> S[sidebar · header · footer]
-    V --> C[components: ui, tabla, modal, kpi...]
-    C --> P[config/sistema.php<br/>paleta y colores]
-```
+1. Crear una rama desde `main`: `git switch -c feature/nombre-corto`.
+2. Hacer commits pequeños y descriptivos.
+3. Verificar con `php artisan test`.
+4. Abrir un Pull Request explicando qué cambia y por qué.
 
-1. Cada ruta de `routes/web.php` obtiene sus datos de `DatosDemo` y abre una vista de `resources/views/modulos`.
-2. La vista extiende `layouts.app` y define sus secciones (`titulo`, `contenido`) y, opcionalmente, `@push('modales')` y `@push('scripts')`.
-3. Los componentes (`<x-tabla>`, `<x-kpi>`, `<x-modal>`, `<x-etiqueta>`...) mantienen la interfaz consistente.
-4. `config/sistema.php` centraliza el menú, la marca y el color de cada etapa o estado.
-
-### Diseño y componentes
-
-- **Modo claro y oscuro**, con preferencia guardada en `localStorage` y sin parpadeo al cargar.
-- **Menú lateral** expandible, contraíble y responsivo (se abre como panel en móvil).
-- **Modales** controlados desde un store global: `$store.modal.abrir('nuevoCliente', { ... })`.
-- **Avisos flotantes** ("Guardado correctamente") mediante `<x-aviso />`.
-- **Etiquetas coloreadas** por valor (etapa, estado, comisión, nivel...) a partir de `config/sistema.php`, con una paleta única de seis colores: `azul`, `verde`, `ambar`, `rojo`, `morado` y `gris`.
-- **Tablas filtrables** con el componente Alpine `tablaFiltrable`.
-
----
-
-## 👩‍💻 Guía de desarrollo
-
-### Agregar una opción al menú
-
-Edita `config/sistema.php` → `menu`:
-
-```php
-['texto' => 'Reportes', 'ruta' => 'reportes.index', 'activo' => 'reportes.*', 'icono' => 'bar-chart'],
-```
-
-El `icono` es el nombre de un componente en `resources/views/components/svg`. Para mostrar un número rojo junto a la opción, agrega `'contador' => 'clave'` y define esa clave en `AppServiceProvider`.
-
-### Crear una vista nueva
-
-```blade
-@extends('layouts.app')
-
-@section('titulo', 'Reportes')
-
-@section('contenido')
-    {{-- contenido --}}
-@endsection
-
-@push('modales')
-    {{-- ventanas modales --}}
-@endpush
-```
-
-### Agregar un color o estado
-
-Añade el valor y su color en `config/sistema.php` → `colores`. Todas las etiquetas, avatares y gráficos que lo usan se actualizan solos.
-
-### Conectar el backend real
-
-Las rutas actuales son funciones que entregan datos de ejemplo. La migración está pensada para no tocar las vistas:
-
-1. Crear los modelos, migraciones y controladores de cada módulo.
-2. Reemplazar `DatosDemo::clientes()` (y equivalentes) por consultas reales que devuelvan **los mismos nombres de variable y la misma forma de datos**.
-3. Sustituir `View::share('usuario', ...)` en `AppServiceProvider` por `auth()->user()`.
-4. Validar el `{token}` de `/registro/{token}` contra la tabla de enlaces (que no esté usado, vencido ni anulado).
-5. Mover las rutas a controladores para poder usar `php artisan route:cache`.
-
----
-
-## 🔒 Producción
-
-```bash
-composer install --no-dev --optimize-autoloader
-npm ci && npm run build
-php artisan optimize
-```
-
-Antes de publicar:
-
-- `APP_ENV=production` y `APP_DEBUG=false`.
-- Usar `php artisan optimize`, que evita la compilación de vistas en la primera visita.
-- Servir `/assets` directamente desde Nginx o Apache, con caché largo y compresión.
-- El proyecto fuerza HTTPS automáticamente cuando `APP_ENV=production`.
-
----
-
-## 🗺 Hoja de ruta
-
-- [x] Diseño y maquetación de todas las pantallas
-- [x] Formulario público de registro de seis pasos
-- [x] Modo claro y oscuro
-- [x] Biblioteca de componentes reutilizables
-- [ ] Modelos, migraciones y controladores
-- [ ] Autenticación y permisos por rol
-- [ ] Persistencia de solicitudes y carga real de archivos
-- [ ] Generación de documentos a partir de machotes
-- [ ] Cálculo automático de comisiones y rebajos
-- [ ] Pruebas automatizadas de cada módulo
-
----
-
-## 🤝 Contribuir
-
-1. Crea una rama desde `main`: `git switch -c feature/nombre-corto`.
-2. Mantén el estilo con `vendor/bin/pint` y verifica con `composer test`.
-3. Haz commits pequeños y descriptivos.
-4. Abre un Pull Request explicando qué cambia y por qué.
-
-## 📄 Licencia
+## Licencia
 
 Distribuido bajo la licencia [MIT](https://opensource.org/licenses/MIT).
