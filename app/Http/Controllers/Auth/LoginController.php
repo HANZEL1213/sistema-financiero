@@ -18,8 +18,8 @@ use Illuminate\Support\Facades\Hash;
  * Seguridad que aplica este controlador:
  *  - Mensaje único "Correo o contraseña incorrectos": no revela si el correo existe.
  *  - Bloqueo temporal tras varios intentos fallidos (valores en la tabla `configuracion`).
- *  - Se revisa la contraseña también cuando el correo no existe (con un hash falso),
- *    para que el tiempo de respuesta no delate qué correos existen.
+ *  - Cuando el correo no existe también se calcula un hash, para que el tiempo
+ *    de respuesta no delate qué correos existen.
  *  - La sesión se regenera al entrar (evita "session fixation") y se destruye al salir.
  *  - Cada intento (bueno o malo) queda en la bitácora.
  */
@@ -58,9 +58,13 @@ class LoginController extends Controller
         }
 
         // 2. Revisar contraseña (siempre, exista o no el usuario).
-        $hash = $usuario?->password_hash ?? Hash::make('relleno-para-igualar-tiempos');
-        $claveCorrecta = Hash::check($datos['contrasena'], $hash) && $usuario !== null;
-
+        if ($usuario) {
+            $claveCorrecta = Hash::check($datos['contrasena'], $usuario->password_hash);
+        } else {
+            Hash::make($datos['contrasena']);   // gasta el mismo tiempo que revisar una contraseña
+            $claveCorrecta = false;
+        }
+ 
         if (! $claveCorrecta) {
             if ($usuario) {
                 $this->sumarIntentoFallido($usuario);
