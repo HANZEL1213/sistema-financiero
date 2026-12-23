@@ -6,9 +6,10 @@
 
 ![PHP](https://img.shields.io/badge/PHP-%5E8.3-777BB4?logo=php&logoColor=white)
 ![Laravel](https://img.shields.io/badge/Laravel-13-FF2D20?logo=laravel&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
 ![Alpine.js](https://img.shields.io/badge/Alpine.js-8BC0D0?logo=alpinedotjs&logoColor=white)
-![Estado](https://img.shields.io/badge/estado-frontend_con_datos_demo-F79009)
+![Estado](https://img.shields.io/badge/estado-backend_base-F79009)
 ![Licencia](https://img.shields.io/badge/licencia-MIT-12B76A)
 
 [Equipo y enlaces](#equipo-y-enlaces) ·
@@ -31,15 +32,23 @@ Dentro de la empresa sirve para:
 - **Dar seguimiento a los préstamos** por banco y etapa.
 - **Controlar la red comercial:** socios, referidos y comisiones.
 
-> [!IMPORTANT]
-> En la rama `main` las pantallas funcionan con **datos de ejemplo** (`app/Demo/DatosDemo.php`) y no hay inicio de sesión real. El backend base (modelos, autenticación y bitácora) se está desarrollando en la rama `kendall-changes`.
+## Estado Actual
+
+| Parte | Estado |
+| --- | --- |
+| Inicio y cierre de sesión, con bloqueo tras intentos fallidos | Listo |
+| Modelos sobre PostgreSQL y bitácora de cambios | Listo |
+| Pantallas conectadas a la base de datos | Pendiente: todavía muestran datos de ejemplo (`app/Demo/DatosDemo.php`) |
+| Permisos por rol | Pendiente: por ahora todos los roles ven todo |
 
 ## Equipo y Enlaces
 
 - **Equipo responsable:** [HANZEL1213](https://github.com/HANZEL1213) y [CodedBySibaja](https://github.com/CodedBySibaja)
 - **Canal de comunicación:** por definir
 - **Tablero de tareas:** por definir
-- **Documentación:** este README
+- **Documentación:**
+  - [Configuración local](docs/configuracion-local.md)
+  - [Consultas de clientes](docs/consultas-de-clientes.md)
 - **Repositorio:** <https://github.com/HANZEL1213/sistema-financiero>
 - **Entornos:**
   - Local: <http://localhost:8000>
@@ -52,12 +61,11 @@ Dentro de la empresa sirve para:
 | --- | --- | --- |
 | Lenguaje | PHP | 8.3 o superior |
 | Framework | Laravel | 13.46.0 (según `composer.lock`) |
+| Base de datos | PostgreSQL | esquema propio en `schema.sql` |
 | Vistas | Blade con componentes reutilizables | incluido en Laravel |
-| Estilos | Tailwind CSS sobre la plantilla TailAdmin | 4 |
+| Estilos | Tailwind CSS sobre la plantilla TailAdmin, ya compilado en `public/assets` | 4 |
 | Interactividad | Alpine.js | 3 |
 | Gráficos | ApexCharts | carga bajo demanda |
-| Build | Vite con `laravel-vite-plugin` | 8 y 3 |
-| Base de datos | SQLite (configuración actual de `main`) | 3 |
 | Pruebas | PHPUnit | 12 |
 | Estilo de código | Laravel Pint | 1 |
 
@@ -65,36 +73,54 @@ No se usan servicios externos como Redis, colas o almacenamiento en la nube.
 
 ## Requisitos Previos
 
-- PHP **8.3** o superior, con las extensiones habituales de Laravel y `pdo_sqlite`
+- PHP **8.3** o superior, con las extensiones habituales de Laravel y `pdo_pgsql`
 - [Composer](https://getcomposer.org) 2
-- [Node.js](https://nodejs.org) 20.19 o superior, con npm
+- [PostgreSQL](https://www.postgresql.org) en marcha
 - [Git](https://git-scm.com)
+- La carpeta `base-de-datos` (con `schema.sql`), que **no está en este repositorio**: se pide al equipo
 - Permiso de colaborador en el repositorio para subir cambios
+
+No hace falta Node.js para ejecutar el sistema.
 
 ## Instalación y Ejecución Local
 
-1. Clonar el repositorio:
+> [!WARNING]
+> No usar `composer setup` ni `php artisan migrate`: la base de datos se crea con `schema.sql`, no con migraciones de Laravel.
+
+1. Clonar el repositorio e instalar las dependencias:
 
    ```bash
    git clone https://github.com/HANZEL1213/sistema-financiero.git
    cd sistema-financiero
+   composer install
    ```
 
-2. Instalar y configurar todo:
+2. Crear la base de datos siguiendo `base-de-datos/CONEXION-LARAVEL.md`. El script `reconstruir-base.ps1` **borra** la base si ya existe.
+
+3. Crear el archivo `.env` a partir de `.env.example` y generar la clave:
 
    ```bash
-   composer setup
+   cp .env.example .env
+   php artisan key:generate
    ```
 
-   Este comando instala las dependencias de PHP y Node, crea el archivo `.env`, genera la clave de la aplicación, ejecuta las migraciones y compila los assets.
+4. En `.env`, escribir la contraseña de la base en `DB_PASSWORD` y el correo de la primera cuenta en `ADMIN_CORREO` (quitando el `#`).
 
-3. Levantar el servidor:
+5. Crear la primera cuenta de Super admin:
+
+   ```bash
+   php artisan db:seed
+   ```
+
+   Si no se definió `ADMIN_CLAVE`, la contraseña se muestra **una sola vez** en la consola.
+
+6. Levantar el servidor y abrir <http://localhost:8000>:
 
    ```bash
    php artisan serve
    ```
 
-4. Abrir <http://localhost:8000>.
+Mientras se programa, `LOGIN_ACTIVO=false` permite entrar sin iniciar sesión. En producción se ignora.
 
 Para probar el formulario público del cliente:
 
@@ -111,14 +137,21 @@ Para probar el formulario público del cliente:
 php artisan test
 ```
 
+Las pruebas usan la base configurada en `.env`. Nunca se deben ejecutar contra una base de producción.
+
 Antes de subir cambios también se recomienda aplicar el estilo de código con `vendor/bin/pint`.
 
 ## Estructura del Proyecto
 
 ```text
 sistema-financiero/
-├── app/Demo/DatosDemo.php   # Datos de ejemplo de todas las vistas
-├── config/sistema.php       # Marca, menú lateral y colores
+├── app/
+│   ├── Demo/DatosDemo.php   # Datos de ejemplo que aún usan las pantallas
+│   ├── Http/                # Controladores y middleware de acceso
+│   ├── Models/              # Modelos de la base de datos
+│   └── Observers/           # Bitácora de cambios
+├── config/sistema.php       # Marca, menú lateral, colores y acceso
+├── docs/                    # Guías del proyecto
 ├── public/assets/           # CSS, JavaScript, fuentes e imágenes
 ├── resources/views/
 │   ├── layouts/             # Plantillas base
