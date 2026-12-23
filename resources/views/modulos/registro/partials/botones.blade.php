@@ -7,13 +7,13 @@
         </button>
 
         {{-- Pasos 1 a 5 --}}
-        <button type="submit" x-show="paso < total"
+        <button type="submit" data-local x-show="paso < total"
             class="flex h-14 flex-1 items-center justify-center gap-2 rounded-xl bg-brand-500 text-lg font-semibold text-white active:bg-brand-600">
             Siguiente <x-svg.arrow-right class="size-5" />
         </button>
 
         {{-- Paso 6: enviar (se bloquea al tocarlo para que no se mande dos veces) --}}
-        <button type="submit" x-show="paso === total" x-cloak :disabled="enviando"
+        <button type="submit" data-sin-estado x-show="paso === total" x-cloak :disabled="enviando"
             class="flex h-14 flex-1 items-center justify-center gap-2 rounded-xl bg-green-600 text-lg font-semibold text-white active:bg-green-700 disabled:opacity-70">
             <template x-if="!enviando"><span class="flex items-center gap-2"><x-svg.send class="size-5" /> Enviar solicitud</span></template>
             <template x-if="enviando">

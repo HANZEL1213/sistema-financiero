@@ -218,6 +218,7 @@ document.addEventListener('alpine:init', () => {
         },
         enviar() {
             if (this.enviando || !this.validar()) return;
+            if (!navigator.onLine) return window.dispatchEvent(new Event('offline'));   // sin internet: no se envía
             this.enviando = true;   // el botón se bloquea: no se puede enviar dos veces
             // Demo: simula el envío. En el backend: POST del formulario (una sola vez).
             setTimeout(() => {
