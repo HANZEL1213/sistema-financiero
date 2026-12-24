@@ -24,6 +24,6 @@
     @endif
     <x-slot:pie>
         <x-ui.button variant="outline" @click="$store.modal.cerrar()">Cancelar</x-ui.button>
-        <x-ui.button type="submit" variant="destructive">Sí, eliminar</x-ui.button>
+        <x-ui.button type="submit" variant="destructive" data-ocupado="Eliminando…">Sí, eliminar</x-ui.button>
     </x-slot:pie>
 </x-modal>

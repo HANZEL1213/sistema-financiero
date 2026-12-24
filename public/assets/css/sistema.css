@@ -21,3 +21,79 @@
 /* Barra de desplazamiento invisible (menú lateral) */
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* ============================================================
+   ESTADOS DE CARGA Y CONEXIÓN
+   (barra de progreso, botón "Guardando…", aviso sin internet,
+   esqueletos de gráficos). JS: sistema/progreso.js y estado.js
+   ============================================================ */
+
+/* ---------- Barra de progreso al cambiar de página ---------- */
+.si-progreso { position: fixed; inset: 0 0 auto 0; height: 3px; z-index: 2147483000; pointer-events: none; opacity: 0; transition: opacity .25s ease; }
+.si-progreso--activo { opacity: 1; }
+.si-progreso__barra { width: 0; height: 100%; background: var(--color-brand-500, #465fff); box-shadow: 0 0 8px rgba(70, 95, 255, .55); border-radius: 0 3px 3px 0; transition: width .3s ease; }
+
+/* ---------- Círculo girando (botón "Guardando…") ---------- */
+.si-spinner { display: inline-block; width: 1em; height: 1em; flex-shrink: 0; vertical-align: -.125em; border: 2px solid currentColor; border-right-color: transparent; border-radius: 9999px; animation: si-giro .7s linear infinite; }
+[data-slot="button"][aria-busy="true"] { cursor: progress; opacity: .8; }
+@keyframes si-giro { to { transform: rotate(360deg); } }
+
+/* ---------- Aviso de conexión ---------- */
+.si-red { position: fixed; top: 12px; left: 50%; z-index: 2147482000; display: flex; align-items: center; gap: 8px; max-width: calc(100vw - 24px); padding: 10px 16px; border-radius: 12px; font-size: 14px; line-height: 1.3; color: #fff; background: #1d2939; box-shadow: 0 8px 24px rgba(16, 24, 40, .25); transform: translate(-50%, -150%); opacity: 0; transition: transform .3s ease, opacity .3s ease; pointer-events: none; }
+.si-red--visible { transform: translate(-50%, 0); opacity: 1; }
+.si-red__punto { width: 8px; height: 8px; flex-shrink: 0; border-radius: 9999px; background: #98a2b3; }
+.si-red[data-tipo="error"] { background: #b42318; }
+.si-red[data-tipo="error"] .si-red__punto { background: #fff; animation: si-pulso 1.4s ease-in-out infinite; }
+.si-red[data-tipo="lento"] { background: #b54708; }
+.si-red[data-tipo="ok"] { background: #067647; }
+.si-red--sacudir { animation: si-sacudir .4s ease; }
+@keyframes si-pulso { 50% { opacity: .35; } }
+@keyframes si-sacudir { 25% { margin-left: -6px; } 50% { margin-left: 6px; } 75% { margin-left: -3px; } }
+
+/* ---------- Esqueleto de los gráficos (mientras se descargan y dibujan) ---------- */
+[data-dashboard-chart]:not(:has(.apexcharts-canvas)):not([data-error]),
+[data-others-chart]:not(:has(.apexcharts-canvas)):not([data-error]) {
+    min-height: 260px; border-radius: 12px;
+    background: linear-gradient(90deg, #f2f4f7 25%, #e4e7ec 37%, #f2f4f7 63%); background-size: 400% 100%;
+    animation: si-brillo 1.4s ease infinite;
+}
+.dark [data-dashboard-chart]:not(:has(.apexcharts-canvas)):not([data-error]),
+.dark [data-others-chart]:not(:has(.apexcharts-canvas)):not([data-error]) {
+    background: linear-gradient(90deg, #1d2939 25%, #344054 37%, #1d2939 63%); background-size: 400% 100%;
+}
+/* Alto del esqueleto = alto del gráfico real (así la página no salta al aparecer) */
+[data-dashboard-chart="sistema-prestamos-por-mes"]:not(:has(.apexcharts-canvas)):not([data-error]) { min-height: 300px; }
+[data-dashboard-chart="sistema-cartera"]:not(:has(.apexcharts-canvas)):not([data-error]) { min-height: 280px; }
+/* El medidor es un semicírculo dentro de un espacio de 200 px: el esqueleto también, para no tapar las cifras de abajo */
+[data-dashboard-chart="sistema-meta-mensual"]:not(:has(.apexcharts-canvas)):not([data-error]) {
+    min-height: 0; height: 165px; border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+}
+@keyframes si-brillo { 0% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }
+
+/* Si el gráfico no pudo descargarse (sin internet) */
+[data-dashboard-chart][data-error], [data-others-chart][data-error] {
+    min-height: 120px; display: flex; align-items: center; justify-content: center; padding: 16px; text-align: center; font-size: 14px; color: #667085;
+}
+[data-dashboard-chart][data-error]::after, [data-others-chart][data-error]::after { content: "No se pudo cargar el gráfico. Revise su conexión y recargue la página."; }
+
+/* Quien prefiere menos movimiento en su sistema: sin brillo ni transiciones largas */
+@media (prefers-reduced-motion: reduce) {
+    .si-progreso__barra, .si-red { transition: none; }
+    [data-dashboard-chart], [data-others-chart], .si-red--sacudir { animation: none !important; }
+}
+
+/* ---------- Fondo de la pantalla de acceso ----------
+   Cuadrícula fina (como hoja de cálculo) y un gráfico suave abajo.
+   Para quitarlo: borrar la clase si-fondo-acceso de layouts/auth.blade.php */
+.si-fondo-acceso {
+    background-color: #f3f5fb;
+    background-image:
+        url('../images/fondo-acceso.svg'),
+        linear-gradient(rgba(70, 95, 255, .07) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(70, 95, 255, .07) 1px, transparent 1px);
+    background-position: bottom center, center, center;
+    background-repeat: no-repeat, repeat, repeat;
+    background-size: 100% 40vh, 40px 40px, 40px 40px;
+    background-attachment: fixed;
+}
+.dark .si-fondo-acceso, .dark.si-fondo-acceso { background-color: #0b1020; }

@@ -25,6 +25,13 @@
             @include('layouts.header')
 
             <main class="mx-auto w-full max-w-(--breakpoint-2xl) flex-1 p-4 md:p-6">
+                {{-- Mensaje de error enviado por el servidor (ej. "No tienes permisos para ver esta sección") --}}
+                @if (session('error'))
+                    <div role="alert" class="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-400">
+                        {{ session('error') }}
+                    </div>
+                @endif
+
                 @yield('contenido')
             </main>
 

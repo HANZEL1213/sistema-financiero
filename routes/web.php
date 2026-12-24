@@ -1,6 +1,7 @@
 <?php
 
 use App\Demo\DatosDemo;
+use App\Http\Controllers\Auth\LoginController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -14,7 +15,10 @@ use Illuminate\Support\Facades\Route;
 */
 
 /* ---------- Acceso ---------- */
-Route::view('/login', 'modulos.auth.login')->name('login');
+// 'guest' = si ya hay sesión, redirige al inicio. 'throttle:10,1' = máximo 10 intentos por minuto por IP.
+Route::get('/login', [LoginController::class, 'formulario'])->middleware('guest')->name('login');
+Route::post('/login', [LoginController::class, 'entrar'])->middleware(['guest', 'throttle:10,1'])->name('login.entrar');
+Route::post('/logout', [LoginController::class, 'salir'])->middleware('auth')->name('logout');
 
 /* ---------- Formulario público que llena el cliente (sin iniciar sesión) ----------
    Para probar: /registro/demo (formulario), /registro/usado y /registro/vencido.
@@ -29,9 +33,18 @@ Route::get('/registro/{token}', function (string $token) {
         'token'    => $token,
         'opciones' => DatosDemo::opcionesRegistro(),
     ]);
-})->name('registro.formulario');
+})->middleware('throttle:30,1')->name('registro.formulario');
 
-Route::view('/registro/{token}/gracias', 'modulos.registro.gracias')->name('registro.gracias');
+Route::view('/registro/{token}/gracias', 'modulos.registro.gracias')->middleware('throttle:30,1')->name('registro.gracias');
+
+/*
+| ---------- Zona privada ----------
+| El middleware 'acceso' exige sesión iniciada y cuenta activa. Si en el .env
+| está LOGIN_ACTIVO=false, deja pasar sin login (solo fuera de producción).
+| Todavía NO hay restricciones por rol: todos los roles ven todo. Cuando se defina
+| qué ve cada rol, se agrega a la ruta, por ejemplo: ->middleware('rol:super_admin')
+*/
+Route::middleware('acceso')->group(function () {
 
 /* ---------- Dashboard ---------- */
 Route::get('/', fn () => view('modulos.dashboard.index', [
@@ -133,3 +146,5 @@ Route::get('/configuracion', fn () => view('modulos.configuracion.index', [
 Route::get('/seguridad', fn () => view('modulos.seguridad.index', [
     'usuarios' => DatosDemo::usuarios(),
 ]))->name('seguridad.index');
+
+});
