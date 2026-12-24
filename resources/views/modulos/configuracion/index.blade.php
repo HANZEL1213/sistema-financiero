@@ -11,7 +11,7 @@
         'etapas-proceso'  => 'Etapas del proceso',
         'etapas-prestamo' => 'Etapas del préstamo',
         'estados'         => 'Estados internos',
-        'cic'             => 'Códigos CIC (buró)',
+        'cic'             => 'Niveles CIC (SUGEF)',
         'referidor'       => 'Tipos de referidor',
         'comision'        => '% de comisión',
     ];
