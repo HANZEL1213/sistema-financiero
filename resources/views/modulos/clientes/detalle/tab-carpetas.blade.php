@@ -5,8 +5,7 @@
 </x-nota>
 
 <div class="mb-4 flex flex-wrap gap-2">
-    <x-ui.button size="sm" @click="$store.modal.abrir('asignarBanco')"><x-svg.plus class="size-4" /> Asignar banco</x-ui.button>
-    <x-ui.button size="sm" variant="outline" @click="$store.modal.abrir('nuevaCarpeta')"><x-svg.plus class="size-4" /> Nueva carpeta</x-ui.button>
+    <x-ui.button size="sm" @click="$store.modal.abrir('nuevaCarpeta')"><x-svg.plus class="size-4" /> Nueva carpeta</x-ui.button>
 </div>
 
 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">

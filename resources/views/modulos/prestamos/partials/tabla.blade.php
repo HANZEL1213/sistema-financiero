@@ -4,7 +4,8 @@
       $prestamos       lista de préstamos
       $mostrarCliente  true para mostrar la columna Cliente
       $filtrable       true si está dentro de tablaFiltrable()
-      $rebajoAplicado  (opcional) ['prestamo' => 'P-0001', 'total' => 300000] para mostrar rebajos y lo que le queda
+      $rebajoAplicado  (opcional) ['prestamo' => 'P-0001', 'total' => 300000] para mostrar rebajos y lo que le queda,
+                       o 'store' para leerlos de $store.rebajos (ficha del cliente: cambia al elegir el préstamo)
 --}}
 @php
     $mostrarCliente = $mostrarCliente ?? true;
@@ -20,7 +21,7 @@
 @endphp
 <x-tabla :columnas="$columnas" :filtrable="$filtrable" vacio="No se encontraron préstamos">
     @forelse ($prestamos as $prestamo)
-        @php $conRebajo = $rebajoAplicado && $rebajoAplicado['prestamo'] === $prestamo['id'] && $rebajoAplicado['total'] > 0; @endphp
+        @php $conRebajo = is_array($rebajoAplicado) && $rebajoAplicado['prestamo'] === $prestamo['id'] && $rebajoAplicado['total'] > 0; @endphp
         <x-tabla.fila :filtrable="$filtrable"
             :buscar="$prestamo['id'] . ' ' . $prestamo['cliente'] . ' ' . $prestamo['cedula']"
             :datos="['banco' => $prestamo['banco'], 'etapa' => $prestamo['etapa']]">
@@ -34,7 +35,17 @@
             <td>{{ $prestamo['banco'] }}</td>
             <td>{{ $prestamo['fecha'] }}</td>
             <td><x-dinero :monto="$prestamo['monto']" /></td>
-            @if ($rebajoAplicado !== null)
+            @if ($rebajoAplicado === 'store')
+                @php $pid = \Illuminate\Support\Js::from($prestamo['id']); @endphp
+                <td>
+                    <span x-show="$store.rebajos.totalDe({{ $pid }})" class="font-semibold text-red-600" x-text="'− ' + $store.rebajos.colones($store.rebajos.totalDe({{ $pid }}))"></span>
+                    <span x-show="!$store.rebajos.totalDe({{ $pid }})" class="text-gray-400">—</span>
+                </td>
+                <td>
+                    <span x-show="$store.rebajos.totalDe({{ $pid }}) && $store.rebajos.quedaDe({{ $pid }}) !== null" class="font-semibold text-green-600" x-text="$store.rebajos.colones($store.rebajos.quedaDe({{ $pid }}))"></span>
+                    <span x-show="!$store.rebajos.totalDe({{ $pid }}) || $store.rebajos.quedaDe({{ $pid }}) === null" class="text-gray-400">—</span>
+                </td>
+            @elseif ($rebajoAplicado !== null)
                 <td>@if ($conRebajo)<span class="font-semibold text-red-600">− <x-dinero :monto="$rebajoAplicado['total']" /></span>@else <span class="text-gray-400">—</span> @endif</td>
                 <td>@if ($conRebajo)<x-dinero :monto="$prestamo['monto'] - $rebajoAplicado['total']" class="font-semibold text-green-600" />@else <span class="text-gray-400">—</span> @endif</td>
             @endif
