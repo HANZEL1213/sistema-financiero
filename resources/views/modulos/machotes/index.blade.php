@@ -21,7 +21,7 @@
     <x-nota color="azul" class="mb-4"><b>Machotes.</b> Cada machote lleva un documento. El banco es opcional.</x-nota>
 
     <div class="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <x-mini-estadistica etiqueta="Machotes totales" :valor="$machotes->count()" />
+        <x-mini-estadistica etiqueta="Con banco" :valor="$machotes->whereNotNull('banco_id')->count()" />
         <x-mini-estadistica etiqueta="Sin banco (generales)" :valor="$machotes->whereNull('banco_id')->count()" color="azul" />
         <x-mini-estadistica etiqueta="Actualizados este mes" :valor="$machotes->filter(fn ($m) => $m->fecha->isCurrentMonth())->count()" color="verde" />
     </div>
