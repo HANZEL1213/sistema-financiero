@@ -127,10 +127,7 @@ Route::get('/buro', fn () => view('modulos.buro.index', [
 
 require __DIR__ . '/modulos/bancos.php';
 
-Route::get('/machotes', fn () => view('modulos.machotes.index', [
-    'machotes' => DatosDemo::machotes(),
-    'bancos'   => DatosDemo::bancos(),
-]))->name('machotes.index');
+require __DIR__ . '/modulos/machotes.php';
 
 /* ---------- Administración ---------- */
 Route::get('/configuracion', fn () => view('modulos.configuracion.index', [

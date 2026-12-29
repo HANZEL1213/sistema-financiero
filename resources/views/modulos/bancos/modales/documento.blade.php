@@ -1,4 +1,5 @@
 {{-- Modal: agregar documento base a un banco. El panel le pasa la URL a la que se envía. --}}
+@php $maxMb = \App\Models\Archivo::maximoMb(); @endphp
 <x-modal id="documentoBanco" titulo="Agregar documento del banco" guardar="Agregar documento" ancho="sm"
     servidor enctype="multipart/form-data" x-bind:action="$store.modal.datos.url">
     <input type="hidden" name="documento_banco_id" x-bind:value="$store.modal.datos.banco_id ?? ''">
@@ -12,6 +13,6 @@
     </template>
     <x-formulario.campo etiqueta="Nombre" nombre="nombre" placeholder="Ej. Formulario de solicitud personal" requerido
         maxlength="60" x-effect="$el.value = $store.modal.datos.nombre ?? ''" />
-    <x-zona-archivos nombre="archivo" accept=".pdf,.docx,.xlsx,.jpg,.jpeg,.png" :max-mb="10"
-        texto="Haz clic para adjuntar el documento" ayuda="PDF, DOCX, XLSX, JPG o PNG · máx 10 MB" />
+    <x-zona-archivos nombre="archivo" accept=".pdf,.docx,.xlsx,.jpg,.jpeg,.png" :max-mb="$maxMb"
+        texto="Haz clic para adjuntar el documento" ayuda="PDF, DOCX, XLSX, JPG o PNG · máx {{ $maxMb }} MB" />
 </x-modal>
