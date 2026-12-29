@@ -1,14 +1,16 @@
 {{-- ============================================================
      BANCOS (y sus documentos base)
-     La lista de documentos sale de la base. Agregar, descargar y eliminar
-     documentos todavía son simulados.
      ============================================================ --}}
 @extends('layouts.app')
 
 @section('titulo', 'Bancos')
 
 @section('contenido')
-<div x-data="{ bancoAbierto: null }">
+@php
+    // Al subir o eliminar un documento se vuelve con el panel de ese banco abierto.
+    $abierto = session('banco_abierto') ?? ($errors->documento->any() ? (int) old('documento_banco_id') : null);
+@endphp
+<div x-data="{ bancoAbierto: {{ \Illuminate\Support\Js::from($abierto) }} }">
     <x-encabezado-modulo icono="bank" titulo="Bancos" descripcion="Administra las entidades bancarias y sus documentos base.">
         <x-etiqueta color="azul">{{ $bancos->count() }} bancos</x-etiqueta>
         <x-ui.button @click="$store.modal.abrir('banco', {{ \Illuminate\Support\Js::from(['titulo' => 'Nuevo banco', 'url' => route('bancos.store')]) }})">
@@ -67,14 +69,32 @@
         @endphp
         <div x-data x-init="$store.modal.abrir('banco', {{ \Illuminate\Support\Js::from($anterior) }})"></div>
     @endif
+
+    @if ($errors->documento->any())
+        @php
+            $conError = $bancos->firstWhere('id', (int) old('documento_banco_id'));
+        @endphp
+        @if ($conError)
+            <div x-data x-init="$store.modal.abrir('documentoBanco', {{ \Illuminate\Support\Js::from([
+                'banco' => $conError->nombre,
+                'banco_id' => $conError->id,
+                'url' => route('bancos.documentos.store', $conError),
+                'nombre' => old('nombre'),
+                'errores' => $errors->documento->all(),
+            ]) }})"></div>
+        @endif
+    @endif
 </div>
 @endsection
 
 @push('modales')
     @include('modulos.bancos.modales.banco')
     @include('modulos.bancos.modales.documento')
-    <x-modal.eliminar id="eliminarDocumento" titulo="Eliminar documento" pregunta="¿Eliminar este documento?" mensaje="Documento eliminado (demo)"
-        advertencia="⚠️ Dejará de estar disponible para nuevas carpetas." />
+    <x-modal.eliminar id="eliminarDocumento" titulo="Eliminar documento" pregunta="¿Eliminar este documento?"
+        advertencia="⚠️ Dejará de estar disponible para nuevas carpetas."
+        servidor x-bind:action="$store.modal.datos.url">
+        <input type="hidden" name="_method" value="DELETE">
+    </x-modal.eliminar>
     <x-modal.eliminar id="desactivarBanco" titulo="Desactivar banco" pregunta="¿Desactivar este banco?"
         detalle-accion="Podrás reactivarlo desde Editar." boton="Sí, desactivar" ocupado="Desactivando…"
         servidor x-bind:action="$store.modal.datos.urlDesactivar">
