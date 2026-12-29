@@ -22,7 +22,10 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        if (Usuario::where('rol', 'super_admin')->exists()) {
+        // Primero los bancos: deben agregarse aunque el Super admin ya exista.
+        $this->call(BancosSeeder::class);
+
+        if(Usuario::where('rol', 'super_admin')->exists()) {
             $this->command->info('Ya existe un Super admin. No se crea otro.');
 
             return;

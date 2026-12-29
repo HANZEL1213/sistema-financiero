@@ -24,6 +24,12 @@ class Banco extends Model
         return $this->hasMany(BancoDocumento::class, 'banco_id');
     }
 
+    /** Carpetas de clientes abiertas para este banco. */
+    public function carpetas()
+    {
+        return $this->hasMany(ClienteCarpeta::class, 'banco_id');
+    }
+
     public function machotes()
     {
         return $this->hasMany(Machote::class, 'banco_id');
