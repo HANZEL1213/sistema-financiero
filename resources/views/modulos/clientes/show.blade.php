@@ -10,9 +10,14 @@
 @endsection
 
 @php
-    /* Préstamo al que se le aplican los rebajos: el aprobado más reciente con monto */
-    $prestamoAprobado = collect($prestamos)->where('etapa', 'Aprobado')->whereNotNull('monto')->first();
+    /* Préstamo que se propone para los rebajos: el PRIMERO que se aprobó (fecha más antigua).
+       El asesor puede cambiar cada rebajo a otro préstamo en la pestaña Rebajos. */
+    $prestamoAprobado = collect($prestamos)->where('etapa', 'Aprobado')->whereNotNull('monto')
+        ->sortBy(fn ($p) => \Illuminate\Support\Carbon::createFromFormat('d/m/Y', $p['fecha']))->first();
     $totalRebajos = collect($rebajos)->sum('monto');
+
+    /* Colores de las etiquetas que cambian con Alpine (verde, azul, ambar, rojo…) */
+    $coloresSuaves = collect(config('sistema.paleta'))->map(fn ($c) => $c['suave'])->all();
 @endphp
 
 @section('contenido')
@@ -56,6 +61,18 @@
         </div>
     </div>
 @endsection
+
+@push('scripts')
+    {{-- Datos para el store de rebajos (public/assets/js/modulos/rebajos.js) --}}
+    <script>
+        window.rebajosCliente = {{ \Illuminate\Support\Js::from([
+            'prestamos' => collect($prestamos)->map(fn ($p) => \Illuminate\Support\Arr::only($p, ['id', 'banco', 'etapa', 'fecha', 'monto']))->values(),
+            'rebajos'   => collect($rebajos)->map(fn ($r) => \Illuminate\Support\Arr::only($r, ['id', 'acreedor', 'monto']) + ['prestamo' => $r['prestamo'] ?? null])->values(),
+            'primero'   => $prestamoAprobado['id'] ?? null,
+        ]) }};
+    </script>
+    <script src="{{ asset('assets/js/modulos/rebajos.js') }}"></script>
+@endpush
 
 @push('modales')
     @include('modulos.clientes.modales.editar')

@@ -1,4 +1,4 @@
-{{-- Tarjeta lateral: socios asignados y su historial --}}
+{{-- Tarjeta lateral: socios asignados --}}
 <x-tarjeta titulo="Socios asignados">
     <div class="space-y-2">
         @forelse ($cliente['socios'] as $nombreSocio)
@@ -21,21 +21,4 @@
     <x-ui.button size="sm" class="mt-3 w-full" @click="$store.modal.abrir('asignarSocios')">
         <x-svg.plus class="size-4" /> Asignar socios
     </x-ui.button>
-
-    <div class="mt-5 border-t border-gray-100 pt-4 dark:border-gray-800">
-        <div class="mb-2 text-sm font-semibold text-gray-700 dark:text-gray-300">Historial de movimientos</div>
-        <ul class="space-y-2 text-xs">
-            @forelse ($historialSocios as $movimiento)
-                <li class="flex items-center justify-between gap-2">
-                    <span class="flex items-center gap-1.5">
-                        <x-etiqueta :color="$movimiento['tipo'] === 'agregado' ? 'verde' : 'rojo'" :punto="false">{{ $movimiento['tipo'] === 'agregado' ? '+' : '−' }}</x-etiqueta>
-                        <b class="text-gray-700 dark:text-gray-300">{{ $movimiento['socio'] }}</b>
-                    </span>
-                    <span class="text-gray-400">{{ $movimiento['fecha'] }}</span>
-                </li>
-            @empty
-                <li class="text-gray-400">Sin movimientos.</li>
-            @endforelse
-        </ul>
-    </div>
 </x-tarjeta>

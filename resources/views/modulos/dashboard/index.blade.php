@@ -9,6 +9,10 @@
 
 @section('contenido')
     @include('modulos.dashboard.partials.bienvenida')
+
+    {{-- Accesos rápidos de primero: llegar a cada módulo en un clic --}}
+    <div class="mb-6">@include('modulos.dashboard.partials.accesos-rapidos')</div>
+
     @include('modulos.dashboard.partials.kpis')
 
     <div class="mb-6 grid grid-cols-1 gap-6 xl:grid-cols-5">
@@ -31,6 +35,4 @@
         @include('modulos.dashboard.partials.top-socios')
         @include('modulos.dashboard.partials.alertas-buro')
     </div>
-
-    @include('modulos.dashboard.partials.accesos-rapidos')
 @endsection

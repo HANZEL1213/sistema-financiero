@@ -10,14 +10,16 @@
     ];
 @endphp
 <x-tarjeta titulo="Accesos rápidos">
-    <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6">
         @foreach ($accesos as $acceso)
-            <a href="{{ route($acceso['ruta']) }}" class="group rounded-xl border border-gray-200 p-4 transition hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-theme-md dark:border-gray-800">
-                <span class="mb-3 flex size-10 items-center justify-center rounded-xl {{ config('sistema.paleta.' . $acceso['color'] . '.suave') }}">
-                    <x-dynamic-component :component="'svg.' . $acceso['icono']" class="size-5" />
+            <a href="{{ route($acceso['ruta']) }}" class="group flex items-center gap-5 rounded-2xl border border-gray-200 p-6 transition hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-theme-md dark:border-gray-800">
+                <span class="flex size-16 shrink-0 items-center justify-center rounded-2xl {{ config('sistema.paleta.' . $acceso['color'] . '.suave') }}">
+                    <x-dynamic-component :component="'svg.' . $acceso['icono']" class="size-8" />
                 </span>
-                <div class="text-sm font-semibold text-gray-800 dark:text-white/90">{{ $acceso['titulo'] }}</div>
-                <div class="text-xs text-gray-500 dark:text-gray-400">{{ $acceso['texto'] }}</div>
+                <span class="min-w-0">
+                    <span class="block text-lg font-semibold text-gray-800 group-hover:text-brand-500 dark:text-white/90">{{ $acceso['titulo'] }}</span>
+                    <span class="block text-base text-gray-500 dark:text-gray-400">{{ $acceso['texto'] }}</span>
+                </span>
             </a>
         @endforeach
     </div>
