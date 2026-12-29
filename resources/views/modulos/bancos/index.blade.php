@@ -24,7 +24,7 @@
     </x-nota>
 
     <div class="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <x-mini-estadistica etiqueta="Bancos registrados" :valor="$bancos->count()" />
+        <x-mini-estadistica etiqueta="Activos sin documentos" :valor="$bancos->where('activo', true)->where('documentos_count', 0)->count()" color="rojo" />
         <x-mini-estadistica etiqueta="Bancos activos" :valor="$bancos->where('activo', true)->count()" color="verde" />
         <x-mini-estadistica etiqueta="Documentos base" :valor="$bancos->sum('documentos_count')" />
     </div>
