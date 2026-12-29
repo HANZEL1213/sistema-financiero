@@ -95,6 +95,11 @@
         servidor x-bind:action="$store.modal.datos.url">
         <input type="hidden" name="_method" value="DELETE">
     </x-modal.eliminar>
+    <x-modal.eliminar id="eliminarBanco" titulo="Eliminar banco" pregunta="¿Eliminar este banco?"
+        advertencia="⚠️ Se borran también sus documentos base."
+        servidor x-bind:action="$store.modal.datos.urlEliminar">
+        <input type="hidden" name="_method" value="DELETE">
+    </x-modal.eliminar>
     <x-modal.eliminar id="desactivarBanco" titulo="Desactivar banco" pregunta="¿Desactivar este banco?"
         detalle-accion="Podrás reactivarlo desde Editar." boton="Sí, desactivar" ocupado="Desactivando…"
         servidor x-bind:action="$store.modal.datos.urlDesactivar">

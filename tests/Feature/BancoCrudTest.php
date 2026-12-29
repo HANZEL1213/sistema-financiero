@@ -2,9 +2,13 @@
 
 namespace Tests\Feature;
 
+use App\Models\Archivo;
 use App\Models\Banco;
+use App\Models\Machote;
 use App\Models\Usuario;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 /** Listar, crear, editar y desactivar bancos. No deja datos en la base. */
@@ -36,6 +40,33 @@ class BancoCrudTest extends TestCase
 
         $this->delete("/bancos/{$banco->id}")->assertRedirect('/bancos');
         $this->assertFalse($banco->refresh()->activo); // sigue existiendo
+    }
+
+    public function test_elimina_un_banco_sin_uso_con_sus_documentos(): void
+    {
+        Storage::fake('local');
+        $banco = Banco::create(['nombre' => 'Borrar ' . uniqid(), 'tipo' => 'banco']);
+        $this->post("/bancos/{$banco->id}/documentos", [
+            'nombre' => 'Requisitos', 'archivo' => UploadedFile::fake()->create('a.pdf', 1, 'application/pdf'),
+        ])->assertSessionHasNoErrors();
+        $archivo = $banco->documentos()->firstOrFail()->archivo;
+
+        $this->delete("/bancos/{$banco->id}/eliminar")->assertRedirect('/bancos');
+
+        $this->assertNull(Banco::find($banco->id));
+        $this->assertNull(Archivo::find($archivo->id));
+        Storage::disk('local')->assertMissing($archivo->clave_almacenamiento);
+    }
+
+    public function test_no_elimina_un_banco_en_uso(): void
+    {
+        $banco = Banco::create(['nombre' => 'En uso ' . uniqid(), 'tipo' => 'banco']);
+        $archivo = Archivo::create(['clave_almacenamiento' => 'machotes/' . uniqid(), 'nombre_original' => 'a.pdf', 'tamano_bytes' => 1]);
+        Machote::create(['nombre' => 'Usa el banco', 'banco_id' => $banco->id, 'archivo_id' => $archivo->id]);
+
+        $this->delete("/bancos/{$banco->id}/eliminar")->assertSessionHas('error');
+
+        $this->assertNotNull(Banco::find($banco->id));
     }
 
     public function test_rechaza_nombre_y_siglas_demasiado_largos(): void

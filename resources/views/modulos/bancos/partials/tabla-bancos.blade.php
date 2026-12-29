@@ -14,7 +14,10 @@
                 'detalle' => $banco->siglas,
                 // El modal de desactivar envía a esta otra dirección.
                 'urlDesactivar' => route('bancos.destroy', $banco),
+                'urlEliminar' => route('bancos.eliminar', $banco),
             ];
+            // El basurero elimina si el banco no está en uso; si está en uso, desactiva.
+            $basurero = ! $banco->enUso() ? 'eliminarBanco' : ($banco->activo ? 'desactivarBanco' : null);
         @endphp
         <x-tabla.fila :buscar="$banco->nombre . ' ' . $banco->siglas" :datos="['estado' => $banco->activo ? 'activo' : 'inactivo']" x-bind:class="bancoAbierto === {{ $banco->id }} && 'bg-brand-50/60 dark:bg-brand-500/10'">
             <td>
@@ -28,8 +31,8 @@
             <td>{{ $banco->carpetas_count }}</td>
             <td><x-etiqueta color="azul" :punto="false">{{ $banco->documentos_count }} docs</x-etiqueta></td>
             <td>
-                {{-- Un banco ya desactivado no muestra el botón de desactivar; se reactiva desde Editar. --}}
-                <x-acciones-fila editar="banco" :eliminar="$banco->activo ? 'desactivarBanco' : null" :datos="$datos">
+                {{-- Para desactivar un banco que se puede eliminar: Editar, Activo = No. --}}
+                <x-acciones-fila editar="banco" :eliminar="$basurero" :datos="$datos">
                     <x-ui.button variant="outline" size="sm" @click="bancoAbierto = bancoAbierto === {{ $banco->id }} ? null : {{ $banco->id }}">
                         <x-svg.file class="size-4" /> Documentos
                     </x-ui.button>
