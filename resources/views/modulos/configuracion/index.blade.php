@@ -20,6 +20,11 @@
 @section('contenido')
     <x-encabezado-modulo icono="gear" color="gris" titulo="Configuración" descripcion="Valores que usa el sistema en listas y etiquetas." />
 
+    {{-- Aviso cuando algo se guardó (lo envía el controlador con ->with('exito', ...)) --}}
+    @if (session('exito'))
+        <div x-data x-init="$store.aviso.mostrar({{ \Illuminate\Support\Js::from(session('exito')) }})"></div>
+    @endif
+
     <div class="grid grid-cols-1 gap-6 lg:grid-cols-4" x-data="pestanas('etapas-proceso')">
         {{-- Menú de secciones --}}
         <nav class="h-fit rounded-2xl border border-gray-200 bg-white p-2 dark:border-gray-800 dark:bg-white/[0.03]">
@@ -43,4 +48,5 @@
 
 @push('modales')
     @include('modulos.configuracion.modales.valor')
+    @include('modulos.configuracion.modales.etapa-prestamo')
 @endpush

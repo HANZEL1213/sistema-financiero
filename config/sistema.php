@@ -67,6 +67,7 @@ return [
         'ambar'  => ['suave' => 'bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-400',   'solido' => 'bg-amber-500',  'texto' => 'text-amber-600 dark:text-amber-400',   'punto' => 'bg-amber-500',  'borde' => 'border-amber-200 dark:border-amber-500/30'],
         'rojo'   => ['suave' => 'bg-red-50 text-red-700 dark:bg-red-500/15 dark:text-red-400',           'solido' => 'bg-red-500',    'texto' => 'text-red-600 dark:text-red-400',       'punto' => 'bg-red-500',    'borde' => 'border-red-200 dark:border-red-500/30'],
         'morado' => ['suave' => 'bg-violet-50 text-violet-700 dark:bg-violet-500/15 dark:text-violet-400', 'solido' => 'bg-violet-500', 'texto' => 'text-violet-600 dark:text-violet-400', 'punto' => 'bg-violet-500', 'borde' => 'border-violet-200 dark:border-violet-500/30'],
+        'celeste' => ['suave' => 'bg-sky-50 text-sky-700 dark:bg-sky-500/15 dark:text-sky-400',         'solido' => 'bg-sky-500',    'texto' => 'text-sky-600 dark:text-sky-400',       'punto' => 'bg-sky-500',    'borde' => 'border-sky-200 dark:border-sky-500/30'],
         'gris'   => ['suave' => 'bg-gray-100 text-gray-700 dark:bg-white/10 dark:text-gray-300',         'solido' => 'bg-gray-400',   'texto' => 'text-gray-600 dark:text-gray-400',     'punto' => 'bg-gray-400',   'borde' => 'border-gray-200 dark:border-gray-700'],
     ],
 
@@ -75,7 +76,7 @@ return [
     */
     'hex' => [
         'azul' => '#465FFF', 'verde' => '#12B76A', 'ambar' => '#F79009',
-        'rojo' => '#F04438', 'morado' => '#7A5AF8', 'gris' => '#98A2B3',
+        'rojo' => '#F04438', 'morado' => '#7A5AF8', 'gris' => '#98A2B3', 'celeste' => '#0BA5EC',
     ],
 
     'colores' => [

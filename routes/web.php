@@ -3,6 +3,7 @@
 use App\Demo\DatosDemo;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\ConfiguracionController;
+use App\Http\Controllers\EtapaPrestamoController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -133,6 +134,13 @@ require __DIR__ . '/modulos/machotes.php';
 /* ---------- Administración ---------- */
 // Configuración: catálogos del sistema (ConfiguracionController)
 Route::get('/configuracion', [ConfiguracionController::class, 'index'])->name('configuracion.index');
+
+// Configuración → Etapas del préstamo: crear y editar (EtapaPrestamoController)
+Route::post('/configuracion/etapas-prestamo', [EtapaPrestamoController::class, 'store'])
+    ->name('configuracion.etapas.store');
+Route::put('/configuracion/etapas-prestamo/{etapa}', [EtapaPrestamoController::class, 'update'])
+    ->whereNumber('etapa')
+    ->name('configuracion.etapas.update');
 
 Route::get('/seguridad', fn () => view('modulos.seguridad.index', [
     'usuarios' => DatosDemo::usuarios(),

@@ -32,7 +32,7 @@ class AppServiceProvider extends ServiceProvider
             \App\Models\Usuario::class, \App\Models\Cliente::class, \App\Models\ClientePerfil::class,
             \App\Models\ClienteColaborador::class, \App\Models\ClienteBuro::class, \App\Models\Prestamo::class,
             \App\Models\PrestamoRebajo::class, \App\Models\Comision::class, \App\Models\Banco::class,
-            \App\Models\BancoDocumento::class, \App\Models\Machote::class,
+            \App\Models\BancoDocumento::class, \App\Models\Machote::class, \App\Models\EtapaPrestamo::class,
             \App\Models\EnlaceRegistro::class, \App\Models\Configuracion::class,
         ] as $modelo) {
             $modelo::observe(\App\Observers\AuditoriaObserver::class);
