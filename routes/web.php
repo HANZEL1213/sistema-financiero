@@ -4,6 +4,7 @@ use App\Demo\DatosDemo;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\ConfiguracionController;
 use App\Http\Controllers\EstadoClienteController;
+use App\Http\Controllers\SocioController;
 use App\Http\Controllers\ValorSistemaController;
 use App\Http\Controllers\EtapaPrestamoController;
 use Illuminate\Support\Facades\Route;
@@ -110,9 +111,12 @@ Route::get('/prestamos', fn () => view('modulos.prestamos.index', [
 ]))->name('prestamos.index');
 
 /* ---------- Socios ---------- */
-Route::get('/socios', fn () => view('modulos.socios.index', [
-    'socios' => DatosDemo::socios(),
-]))->name('socios.index');
+// Socios: cuentas de usuarios con rol socio. Crear, editar y desactivar; no se borran (SocioController)
+Route::get('/socios', [SocioController::class, 'index'])->name('socios.index');
+Route::post('/socios', [SocioController::class, 'store'])->name('socios.store');
+Route::put('/socios/{socio}', [SocioController::class, 'update'])
+    ->whereNumber('socio')
+    ->name('socios.update');
 
 /* ---------- Referidos ---------- */
 Route::get('/referidos', fn () => view('modulos.referidos.index', [
