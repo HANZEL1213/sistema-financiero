@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Demo\DatosDemo;
 use App\Models\BuroRango;
 use App\Models\Cliente;
 use App\Models\Configuracion;
@@ -16,20 +15,18 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Configuración: catálogos del sistema (una sola página con secciones).
- * Fase 1: cada sección pasa de DatosDemo a la base de a poco.
+ * Todas las secciones leen de la base:
  *   - Etapas del préstamo: tabla etapas_prestamo.
  *   - Estados internos: tabla estados_cliente.
  *   - Niveles CIC: tabla buro_rangos (solo lectura).
  *   - Valores del sistema: tabla configuracion.
  *   - Tipos de referidor: fijos por la tabla clientes (solo lectura, con conteos de la base).
- *   - Etapas del proceso sigue con DatosDemo (no tiene tabla; pendiente de confirmar).
  */
 class ConfiguracionController extends Controller
 {
     public function index()
     {
         return view('modulos.configuracion.index', [
-            'etapasProceso'  => DatosDemo::etapasProceso(),
             'etapasPrestamo' => $this->etapasPrestamo(),
             'estados'        => $this->estadosCliente(),
             'nivelesCic'     => $this->nivelesCic(),
