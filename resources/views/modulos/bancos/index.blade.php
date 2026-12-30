@@ -6,14 +6,10 @@
 @section('titulo', 'Bancos')
 
 @section('contenido')
-@php
-    // Al subir o eliminar un documento se vuelve con el panel de ese banco abierto.
-    $abierto = session('banco_abierto') ?? ($errors->documento->any() ? (int) old('documento_banco_id') : null);
-@endphp
-<div x-data="{ bancoAbierto: {{ \Illuminate\Support\Js::from($abierto) }} }">
+<div x-data="{ bancoAbierto: {{ Js::from($bancoAbierto) }} }">
     <x-encabezado-modulo icono="bank" titulo="Bancos" descripcion="Administra las entidades bancarias y sus documentos base.">
-        <x-etiqueta color="azul">{{ $bancos->count() }} bancos</x-etiqueta>
-        <x-ui.button @click="$store.modal.abrir('banco', {{ \Illuminate\Support\Js::from(['titulo' => 'Nuevo banco', 'url' => route('bancos.store')]) }})">
+        <x-etiqueta color="azul">{{ $totales['registrados'] }} bancos</x-etiqueta>
+        <x-ui.button @click="$store.modal.abrir('banco', {{ Js::from($nuevo) }})">
             <x-svg.plus class="size-5" /> Nuevo banco
         </x-ui.button>
     </x-encabezado-modulo>
@@ -24,9 +20,9 @@
     </x-nota>
 
     <div class="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <x-mini-estadistica etiqueta="Activos sin documentos" :valor="$bancos->where('activo', true)->where('documentos_count', 0)->count()" color="rojo" />
-        <x-mini-estadistica etiqueta="Bancos activos" :valor="$bancos->where('activo', true)->count()" color="verde" />
-        <x-mini-estadistica etiqueta="Documentos base" :valor="$bancos->sum('documentos_count')" />
+        <x-mini-estadistica etiqueta="Activos sin documentos" :valor="$totales['sinDocumentos']" color="rojo" />
+        <x-mini-estadistica etiqueta="Bancos activos" :valor="$totales['activos']" color="verde" />
+        <x-mini-estadistica etiqueta="Documentos base" :valor="$totales['documentos']" />
     </div>
 
     {{-- Al entrar se ven solo los activos; desde el filtro se ven los inactivos o todos --}}
@@ -49,40 +45,16 @@
 
     {{-- Mensaje después de guardar --}}
     @if (session('exito'))
-        <div x-data x-init="$store.aviso.mostrar({{ \Illuminate\Support\Js::from(session('exito')) }})"></div>
+        <div x-data x-init="$store.aviso.mostrar({{ Js::from(session('exito')) }})"></div>
     @endif
 
     {{-- Si la validación falló, se vuelve a abrir el formulario con lo que se había escrito --}}
-    @if ($errors->any())
-        @php
-            $editando = old('_method') === 'PUT';
-            $anterior = [
-                'titulo' => $editando ? 'Editar banco' : 'Nuevo banco',
-                'url'    => $editando ? route('bancos.update', (int) old('banco_id')) : route('bancos.store'),
-                'banco_id' => old('banco_id'),
-                'metodo' => old('_method', 'POST'),
-                'nombre' => old('nombre'),
-                'siglas' => old('siglas'),
-                'tipo'   => old('tipo'),
-                'activo' => old('activo'),
-            ];
-        @endphp
-        <div x-data x-init="$store.modal.abrir('banco', {{ \Illuminate\Support\Js::from($anterior) }})"></div>
+    @if ($formularioConError)
+        <div x-data x-init="$store.modal.abrir('banco', {{ Js::from($formularioConError) }})"></div>
     @endif
 
-    @if ($errors->documento->any())
-        @php
-            $conError = $bancos->firstWhere('id', (int) old('documento_banco_id'));
-        @endphp
-        @if ($conError)
-            <div x-data x-init="$store.modal.abrir('documentoBanco', {{ \Illuminate\Support\Js::from([
-                'banco' => $conError->nombre,
-                'banco_id' => $conError->id,
-                'url' => route('bancos.documentos.store', $conError),
-                'nombre' => old('nombre'),
-                'errores' => $errors->documento->all(),
-            ]) }})"></div>
-        @endif
+    @if ($documentoConError)
+        <div x-data x-init="$store.modal.abrir('documentoBanco', {{ Js::from($documentoConError) }})"></div>
     @endif
 </div>
 @endsection

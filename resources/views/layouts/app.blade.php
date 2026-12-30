@@ -28,7 +28,7 @@
                 {{-- Mensaje de error enviado por el servidor (ej. "No tienes permisos para ver esta sección") --}}
                 @if (request()->has('archivo_grande'))
                     <div role="alert" class="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-400">
-                        El archivo es demasiado pesado. El máximo es {{ \App\Models\Archivo::maximoMb() }} MB.
+                        El archivo es demasiado pesado. El máximo es {{ $maxMb }} MB.
                     </div>
                 @endif
 

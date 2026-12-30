@@ -136,7 +136,9 @@ create table bancos (
   tipo               tipo_entidad not null default 'banco',
   activo             boolean not null default true,              -- un banco con historial se desactiva, no se borra
   creado_en          timestamptz not null default now(),
-  actualizado_en     timestamptz not null default now()
+  actualizado_en     timestamptz not null default now(),
+  constraint ck_bancos_nombre check (char_length(nombre) <= 30),
+  constraint ck_bancos_siglas check (char_length(siglas) <= 5)
 );
 create unique index ux_bancos_nombre on bancos (lower(nombre));
 

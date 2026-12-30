@@ -2,7 +2,7 @@
 <x-tarjeta :titulo="'Documentos de ' . $banco->nombre" :relleno="false">
     <x-slot:acciones>
         <x-ui.button variant="outline" size="sm" @click="bancoAbierto = null">Cerrar</x-ui.button>
-        <x-ui.button size="sm" @click="$store.modal.abrir('documentoBanco', {{ \Illuminate\Support\Js::from(['banco' => $banco->nombre, 'banco_id' => $banco->id, 'url' => route('bancos.documentos.store', $banco)]) }})">
+        <x-ui.button size="sm" @click="$store.modal.abrir('documentoBanco', {{ Js::from($banco->datosDocumento() + ['url' => route('bancos.documentos.store', $banco)]) }})">
             <x-svg.plus class="size-4" /> Agregar documento
         </x-ui.button>
     </x-slot:acciones>
@@ -15,7 +15,7 @@
                         <x-svg.file class="size-5 text-gray-400" /> {{ $documento->nombre }}
                     </span>
                 </td>
-                <td>{{ \Illuminate\Support\Carbon::parse($documento->fecha)->format('d/m/Y') }}</td>
+                <td>{{ $documento->fecha->format('d/m/Y') }}</td>
                 <td>
                     <x-acciones-fila eliminar="eliminarDocumento" :datos="['nombre' => $documento->nombre, 'detalle' => $banco->nombre, 'url' => route('bancos.documentos.destroy', [$banco, $documento])]">
                         <x-ui.button as="a" variant="outline" size="icon-sm" title="Descargar" :href="route('bancos.documentos.show', [$banco, $documento])">

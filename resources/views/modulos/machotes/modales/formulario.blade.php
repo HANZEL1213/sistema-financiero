@@ -1,5 +1,4 @@
 {{-- Modal: nuevo / editar machote. La tabla le pasa la URL y el método (POST o PUT). --}}
-@php $maxMb = \App\Models\Archivo::maximoMb(); @endphp
 <x-modal id="machote" titulo="Nuevo machote" titulo-dinamico="$store.modal.datos.titulo" guardar="Guardar machote"
     servidor enctype="multipart/form-data" x-bind:action="$store.modal.datos.url">
     <input type="hidden" name="_method" x-bind:value="$store.modal.datos.metodo ?? 'POST'">
@@ -15,7 +14,7 @@
         maxlength="60" x-effect="$el.value = $store.modal.datos.nombre ?? ''" />
 
     <x-formulario.selector etiqueta="Banco (opcional)" nombre="banco_id" vacio="— Sin banco —"
-        :opciones="$bancos->mapWithKeys(fn ($b) => [$b->id => $b->nombre . ($b->activo ? '' : ' (inactivo)')])->all()"
+        :opciones="$opcionesBanco"
         x-effect="$el.value = $store.modal.datos.banco_id ?? ''" />
 
     <x-formulario.seccion titulo="Documento" />

@@ -45,6 +45,12 @@ class AppServiceProvider extends ServiceProvider
             $vista->with('usuario', auth()->user()?->paraVista() ?? ['nombre' => '', 'correo' => '', 'rol' => '']);
         });
 
+        // Máximo que se puede subir, para las vistas que lo muestran o lo controlan.
+        View::composer(
+            ['layouts.app', 'modulos.bancos.modales.documento', 'modulos.machotes.modales.formulario'],
+            fn ($vista) => $vista->with('maxMb', \App\Models\Archivo::maximoMb())
+        );
+
         // Números que se muestran en el menú lateral (ej. solicitudes por revisar)
         // Por ahora de ejemplo; luego: Cliente::sinFiltroVisible()->where('estado_id', Cliente::ESTADO_POR_REVISAR)->count()
         View::share('contadores', [
