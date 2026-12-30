@@ -8,8 +8,8 @@ use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * Validaciones para crear y editar un estado interno del cliente (Configuración).
- * Los estados reservados (Sin definir, Rechazado, Por revisar, Corrección pedida)
- * los usa el sistema por su número: no se renombran ni se desactivan.
+ * El estado reservado ("Sin definir") lo usa el sistema por su número: no se renombra
+ * ni se desactiva.
  */
 class EstadoClienteRequest extends FormRequest
 {

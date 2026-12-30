@@ -63,7 +63,7 @@ class ConfiguracionController extends Controller
     }
 
     /**
-     * Estados internos del cliente: primero los 4 reservados (ids 1 a 4), después los demás.
+     * Clasificaciones del cliente: primero la reservada ("Sin definir"), después las demás.
      *   clientes = cuántos clientes tienen ese estado (solo para mostrar)
      */
     private function estadosCliente(): array

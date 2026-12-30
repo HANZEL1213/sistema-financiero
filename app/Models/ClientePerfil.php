@@ -18,7 +18,7 @@ class ClientePerfil extends Model
         'fecha_nacimiento', 'estado_civil', 'direccion', 'provincia', 'canton', 'distrito', 'otras_senas',
         'casa_propia', 'anos_en_domicilio', 'vehiculo_propio', 'grado_academico', 'profesion',
         'tipo_ingreso', 'lugar_trabajo', 'actividad_empresa', 'direccion_trabajo',
-        'ingreso_bruto', 'ingreso_neto', 'banco_salario', 'recibe_salario_bcr', 'traslada_salario_bcr', 'nota',
+        'ingreso_bruto', 'ingreso_neto', 'banco_salario', 'recibe_salario', 'traslada_salario', 'nota',
     ];
 
     protected function casts(): array
@@ -27,8 +27,8 @@ class ClientePerfil extends Model
             'fecha_nacimiento'     => 'date',
             'casa_propia'          => 'boolean',
             'vehiculo_propio'      => 'boolean',
-            'recibe_salario_bcr'   => 'boolean',
-            'traslada_salario_bcr' => 'boolean',
+            'recibe_salario'   => 'boolean',
+            'traslada_salario' => 'boolean',
             'ingreso_bruto'        => 'decimal:2',
             'ingreso_neto'         => 'decimal:2',
         ];

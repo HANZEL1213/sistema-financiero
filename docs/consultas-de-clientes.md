@@ -1,6 +1,6 @@
 # Cómo consultar clientes y solicitudes
 
-Los clientes aprobados y las solicitudes viven en la **misma tabla** (`clientes`). Lo que las separa es la columna `estado_id` (y `activo`).
+Los clientes aprobados y las solicitudes viven en la **misma tabla** (`clientes`). Lo que las separa es la columna `registro` (y `activo`). `estado_id` es otra cosa: la clasificación que el asesor le da al cliente.
 
 ## 1. El filtro automático (Global Scope)
 
@@ -8,15 +8,15 @@ Un *Global Scope* es un `where` que Laravel agrega solo a **todas** las consulta
 
 Oculta:
 
-- los clientes en estado 3 (`Por revisar`) y 4 (`Corrección pedida`);
+- los clientes con `registro` en `por_revisar` o `correccion_pedida`;
 - los clientes desactivados (`activo = false`).
 
-Los rechazados (estado 2) que sigan activos **sí aparecen** en la lista normal.
+Los rechazados (`registro = 'rechazado'`) que sigan activos **sí aparecen** en la lista normal.
 
 ```php
 Cliente::all();
 // SQL aproximado:
-// select * from clientes where estado_id not in (3, 4) and activo = true
+// select * from clientes where registro in ('aprobado', 'rechazado') and activo = true
 ```
 
 ## 2. Qué consulta usar
@@ -47,26 +47,26 @@ $cliente = Cliente::findOrFail($id);
 ```php
 // Bandeja: por revisar y con corrección pedida
 $solicitudes = Cliente::sinFiltroVisible()
-    ->whereIn('estado_id', [Cliente::ESTADO_POR_REVISAR, Cliente::ESTADO_CORRECCION_PEDIDA])
+    ->whereIn('registro', [Cliente::POR_REVISAR, Cliente::CORRECCION_PEDIDA])
     ->where('activo', true)
     ->get();
 
 // Número rojo del menú
 $cantidad = Cliente::sinFiltroVisible()
-    ->where('estado_id', Cliente::ESTADO_POR_REVISAR)
+    ->where('registro', Cliente::POR_REVISAR)
     ->where('activo', true)
     ->count();
 
 // Detalle de una solicitud: se exige que de verdad sea una solicitud
 $solicitud = Cliente::sinFiltroVisible()
-    ->whereIn('estado_id', [Cliente::ESTADO_POR_REVISAR, Cliente::ESTADO_CORRECCION_PEDIDA])
+    ->whereIn('registro', [Cliente::POR_REVISAR, Cliente::CORRECCION_PEDIDA])
     ->findOrFail($id);
 ```
 
-Al aprobar una solicitud basta con cambiarle el estado; desde ese momento aparece en la lista de clientes:
+Al aprobar una solicitud basta con cambiarle `registro`; desde ese momento aparece en la lista de clientes:
 
 ```php
-$solicitud->estado_id = Cliente::ESTADO_SIN_DEFINIR;
+$solicitud->registro = Cliente::APROBADO;
 $solicitud->save();
 ```
 
@@ -103,7 +103,7 @@ La regla `unique:clientes,cedula` consulta la tabla directamente, así que tambi
 ## 4. Regla práctica
 
 1. Empieza con `Cliente::`.
-2. Usa `sinFiltroVisible()` solo si la pantalla necesita ver lo oculto, y agrega en la misma consulta las condiciones de estado y `activo`.
+2. Usa `sinFiltroVisible()` solo si la pantalla necesita ver lo oculto, y agrega en la misma consulta las condiciones de `registro` y `activo`.
 3. No uses `sinFiltroVisible()` "para que funcione": puede mostrar solicitudes o clientes desactivados donde no corresponde.
 
 ## 5. Pendiente

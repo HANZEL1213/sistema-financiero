@@ -24,7 +24,7 @@ El script pide tres cosas: la contraseña del administrador, la contraseña que 
 
 1. Borra la base `si_asesoria` si existe (con todos sus datos).
 2. Crea el usuario `si_app` y la base nueva, con `si_app` como dueño.
-3. Carga `schema.sql`: 24 tablas, 19 reglas automáticas (triggers), 3 vistas y los datos iniciales (etapas, estados, rangos de buró y configuración).
+3. Carga `schema.sql`: 24 tablas, 22 reglas automáticas (triggers), 3 vistas y los datos iniciales (etapas, estados, rangos de buró y configuración).
 4. Verifica el resultado e imprime los datos para el `.env`.
 
 Opciones útiles:
@@ -109,13 +109,13 @@ if ($filas === 0) { /* alguien más lo cambió: avisar y recargar */ }
 **JSON y listas.**
 
 - `jsonb` solo se usa en la bitácora (`valor_anterior`, `valor_nuevo`): `protected $casts = [...=> 'array'];`.
-- Las listas (`cliente_buro.entidades_con_deuda`, `clientes.secciones_a_corregir`) son texto separado por comas, no arreglos de PostgreSQL: no hace falta ningún cast especial. La aplicación las separa y las junta con `explode(',')` / `implode(',')`.
+- Las listas (`cliente_buro.entidades_con_deuda`, `enlaces_registro.secciones_a_corregir`) son texto separado por comas, no arreglos de PostgreSQL: no hace falta ningún cast especial. La aplicación las separa y las junta con `explode(',')` / `implode(',')`.
 
 **Valores enumerados.** Los tipos como `rol_usuario`, `tipo_beneficiario` o `estado_enlace` llegan a PHP como texto simple (`'super_admin'`, `'usuario'`). Se pueden mapear a `enum` de PHP con `$casts` si se desea.
 
 **Referidor y beneficiario (llaves foráneas reales).** `clientes` tiene tres columnas, `referidor_usuario_id`, `referidor_cliente_id` y `referidor_externo_id`, de las cuales a lo sumo una puede tener valor (un cliente tiene un solo referidor). `comisiones` tiene `beneficiario_usuario_id`, `beneficiario_cliente_id` y `beneficiario_externo_id`, de las cuales exactamente una tiene valor. Son llaves foráneas de verdad, así que la base verifica que la persona exista. En Laravel conviene definir tres relaciones `belongsTo` y un accesor `referidor` / `beneficiario` que devuelva la que no sea nula.
 
-**Estados reservados de `estados_cliente`.** Los ids 1 a 4 son fijos y el sistema los reconoce: 1 Sin definir, 2 Rechazado, 3 Por revisar, 4 Corrección pedida. Un cliente en 3 o 4 todavía no está aprobado: no tiene cédula única y no debe verse en la lista normal. Se recomienda un *global scope* en el modelo `Cliente` que oculte esos dos estados, y una bandeja aparte («Solicitudes») que los muestre con `withoutGlobalScope`. Lo mismo para `activo = false`.
+**Registro y clasificación del cliente.** `clientes.registro` dice en qué paso va (`por_revisar`, `correccion_pedida`, `aprobado`, `rechazado`); un cliente directo nace `aprobado` y uno por enlace debe crearse con `por_revisar`. `clientes.estado_id` es solo la clasificación del asesor (`estados_cliente`, donde el id 1 «Sin definir» es el único reservado). Una solicitud (`por_revisar` o `correccion_pedida`) no tiene cédula única y no debe verse en la lista normal: lo resuelve el *global scope* del modelo `Cliente`, y la bandeja de Solicitudes lo quita de forma explícita. Lo mismo para `activo = false`.
 
 **Desactivar en vez de borrar.** Nada con historial se borra: las llaves foráneas son `ON DELETE RESTRICT`. Clientes, usuarios, bancos y referidores externos tienen la columna `activo`. Un cliente con préstamos o comisiones solo se desactiva; uno sin movimientos sí se puede eliminar. Si se intenta borrar algo con historial, Laravel recibe un `QueryException` (código `23503`): capturarlo y ofrecer desactivar.
 

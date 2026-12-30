@@ -17,10 +17,7 @@ class ClienteVisibleScope implements Scope
     public function apply(Builder $consulta, Model $modelo): void
     {
         $consulta
-            ->whereNotIn($modelo->getTable() . '.estado_id', [
-                Cliente::ESTADO_POR_REVISAR,
-                Cliente::ESTADO_CORRECCION_PEDIDA,
-            ])
+            ->whereIn($modelo->getTable() . '.registro', [Cliente::APROBADO, Cliente::RECHAZADO])
             ->where($modelo->getTable() . '.activo', true);
     }
 }

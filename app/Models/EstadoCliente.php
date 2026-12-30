@@ -4,7 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-/** Estados internos del cliente (tabla `estados_cliente`). Los ids 1 a 4 son reservados. */
+/** Clasificación que el asesor da al cliente (tabla `estados_cliente`). El id 1, "Sin definir", es reservado. */
 class EstadoCliente extends Model
 {
     protected $table = 'estados_cliente';
