@@ -13,7 +13,6 @@
         'estados'         => 'Estados internos',
         'cic'             => 'Niveles CIC (SUGEF)',
         'referidor'       => 'Tipos de referidor',
-        'comision'        => '% de comisión',
         'valores'         => 'Valores del sistema',
     ];
 @endphp
