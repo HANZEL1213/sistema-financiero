@@ -97,6 +97,8 @@ return [
             'prefix_indexes' => true,
             'search_path' => 'public',
             'sslmode' => env('DB_SSLMODE', 'prefer'),
+            // La conexión siempre en hora de Costa Rica, sin importar la zona del servidor (igual que config/app.php)
+            'timezone' => 'America/Costa_Rica',
         ],
 
         'sqlsrv' => [
