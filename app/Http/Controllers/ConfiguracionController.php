@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Demo\DatosDemo;
+use App\Models\BuroRango;
 use App\Models\Cliente;
 use App\Models\EstadoCliente;
 use App\Models\EtapaPrestamo;
@@ -14,6 +15,7 @@ use App\Support\ColoresCatalogo;
  * Fase 1: cada sección pasa de DatosDemo a la base de a poco.
  *   - Etapas del préstamo: tabla etapas_prestamo.
  *   - Estados internos: tabla estados_cliente.
+ *   - Niveles CIC: tabla buro_rangos (solo lectura).
  *   - Lo demás sigue con DatosDemo hasta su paso.
  */
 class ConfiguracionController extends Controller
@@ -24,7 +26,7 @@ class ConfiguracionController extends Controller
             'etapasProceso'  => DatosDemo::etapasProceso(),
             'etapasPrestamo' => $this->etapasPrestamo(),
             'estados'        => $this->estadosCliente(),
-            'codigosCic'     => DatosDemo::codigosCic(),
+            'nivelesCic'     => $this->nivelesCic(),
             'tiposReferidor' => DatosDemo::tiposReferidor(),
         ]);
     }
@@ -78,5 +80,28 @@ class ConfiguracionController extends Controller
             'reservado'     => $estado->reservado,
             'clientes'      => $clientesPorEstado[$estado->id] ?? 0,
         ])->all();
+    }
+
+    /**
+     * Niveles del CIC según el puntaje SUGEF (solo lectura).
+     * Cada nivel aplica desde el puntaje máximo del anterior (sin incluirlo) hasta el suyo, inclusive.
+     *   puntajeDesde = null en el nivel 1 (empieza en 0.00, que es "sin historial")
+     */
+    private function nivelesCic(): array
+    {
+        $anterior = null;
+
+        return BuroRango::orderBy('nivel')->get()->map(function (BuroRango $rango) use (&$anterior) {
+            $nivel = [
+                'nivel'         => $rango->nivel,
+                'nombre'        => $rango->nombre,
+                'puntajeDesde'  => $anterior,
+                'puntajeHasta'  => $rango->puntaje_max,
+                'colorEtiqueta' => ColoresCatalogo::enPantalla($rango->color),
+            ];
+            $anterior = $rango->puntaje_max;
+
+            return $nivel;
+        })->all();
     }
 }
