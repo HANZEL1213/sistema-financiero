@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Models\EtapaPrestamo;
+use App\Support\ColoresCatalogo;
 use Illuminate\Foundation\Http\FormRequest;
 
 /** Validaciones para crear y editar una etapa del préstamo (Configuración). */
@@ -10,16 +11,6 @@ class EtapaPrestamoRequest extends FormRequest
 {
     /** Etapas que el sistema reconoce por su nombre: no se pueden renombrar. */
     public const RESERVADAS = ['desembolsado', 'finalizado'];
-
-    /**
-     * Colores tal como los escribe la base (schema.sql: 'ámbar' con tilde, 'celeste').
-     * Se guardan así para no cambiar el formato de los datos. La pantalla los traduce
-     * a la paleta de config/sistema.php en ConfiguracionController.
-     */
-    public const COLORES = [
-        'azul' => 'Azul', 'celeste' => 'Celeste', 'verde' => 'Verde', 'ámbar' => 'Ámbar',
-        'rojo' => 'Rojo', 'morado' => 'Morado', 'gris' => 'Gris',
-    ];
 
     public function authorize(): bool
     {
@@ -50,7 +41,7 @@ class EtapaPrestamoRequest extends FormRequest
             }],
             'descripcion' => ['nullable', 'string', 'max:150'],
             'orden'       => ['required', 'integer', 'min:1', 'max:99'],
-            'color'       => ['required', 'in:' . implode(',', array_keys(self::COLORES))],
+            'color'       => ['required', ColoresCatalogo::regla()],
             'activa'      => ['required', 'boolean'],
         ];
     }

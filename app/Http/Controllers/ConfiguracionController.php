@@ -3,29 +3,27 @@
 namespace App\Http\Controllers;
 
 use App\Demo\DatosDemo;
+use App\Models\Cliente;
+use App\Models\EstadoCliente;
 use App\Models\EtapaPrestamo;
 use App\Models\Prestamo;
+use App\Support\ColoresCatalogo;
 
 /**
  * Configuración: catálogos del sistema (una sola página con secciones).
  * Fase 1: cada sección pasa de DatosDemo a la base de a poco.
- *   - Etapas del préstamo: ya sale de la tabla etapas_prestamo.
+ *   - Etapas del préstamo: tabla etapas_prestamo.
+ *   - Estados internos: tabla estados_cliente.
  *   - Lo demás sigue con DatosDemo hasta su paso.
  */
 class ConfiguracionController extends Controller
 {
-    /**
-     * Colores de la base que se llaman distinto en la paleta de config/sistema.php.
-     * Solo cambian cómo se pintan; en la base quedan como están.
-     */
-    private const COLOR_EN_PANTALLA = ['ámbar' => 'ambar'];
-
     public function index()
     {
         return view('modulos.configuracion.index', [
             'etapasProceso'  => DatosDemo::etapasProceso(),
             'etapasPrestamo' => $this->etapasPrestamo(),
-            'estados'        => DatosDemo::estadosInternos(),
+            'estados'        => $this->estadosCliente(),
             'codigosCic'     => DatosDemo::codigosCic(),
             'tiposReferidor' => DatosDemo::tiposReferidor(),
         ]);
@@ -50,7 +48,7 @@ class ConfiguracionController extends Controller
             'descripcion' => $etapa->descripcion,
             'orden'       => $etapa->orden,
             'color'       => $etapa->color,                        // tal cual está en la base (lo usa el formulario)
-            'colorEtiqueta' => $this->colorEnPantalla($etapa->color), // el que se usa para pintar la etiqueta
+            'colorEtiqueta' => ColoresCatalogo::enPantalla($etapa->color), // el que se usa para pintar la etiqueta
             'activa'      => $etapa->activa,
             'final'       => $etapa->cierraPrestamo(),
             'aprobacion'  => mb_strtolower($etapa->nombre) === 'aprobado',
@@ -58,11 +56,27 @@ class ConfiguracionController extends Controller
         ])->all();
     }
 
-    /** Traduce un color de la base al nombre de la paleta; si no existe, gris. */
-    private function colorEnPantalla(string $color): string
+    /**
+     * Estados internos del cliente: primero los 4 reservados (ids 1 a 4), después los demás.
+     *   clientes = cuántos clientes tienen ese estado (solo para mostrar)
+     */
+    private function estadosCliente(): array
     {
-        $color = self::COLOR_EN_PANTALLA[$color] ?? $color;
+        // sinFiltroVisible(): cuenta también los clientes en revisión o desactivados
+        $clientesPorEstado = Cliente::sinFiltroVisible()
+            ->selectRaw('estado_id, count(*) as total')
+            ->groupBy('estado_id')
+            ->pluck('total', 'estado_id');
 
-        return config("sistema.paleta.$color") ? $color : 'gris';
+        return EstadoCliente::orderByDesc('reservado')->orderBy('id')->get()->map(fn (EstadoCliente $estado) => [
+            'id'            => $estado->id,
+            'nombre'        => $estado->nombre,
+            'descripcion'   => $estado->descripcion,
+            'color'         => $estado->color,
+            'colorEtiqueta' => ColoresCatalogo::enPantalla($estado->color),
+            'activo'        => $estado->activo,
+            'reservado'     => $estado->reservado,
+            'clientes'      => $clientesPorEstado[$estado->id] ?? 0,
+        ])->all();
     }
 }

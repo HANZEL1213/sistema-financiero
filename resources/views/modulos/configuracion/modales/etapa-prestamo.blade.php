@@ -5,8 +5,8 @@
     Si la validación falla, se vuelve a abrir solo con lo que se había escrito (abajo).
 --}}
 @php
-    // Los mismos nombres de color que usa la base (ver EtapaPrestamoRequest::COLORES)
-    $colores = \App\Http\Requests\EtapaPrestamoRequest::COLORES;
+    // Los mismos nombres de color que usa la base (ver App\Support\ColoresCatalogo)
+    $colores = \App\Support\ColoresCatalogo::OPCIONES;
     $conErrores = $errors->any() && old('formulario') === 'etapa_prestamo';
 @endphp
 <x-modal id="etapaPrestamo" titulo="Nueva etapa del préstamo" titulo-dinamico="$store.modal.datos.titulo" guardar="Guardar etapa" ancho="sm"

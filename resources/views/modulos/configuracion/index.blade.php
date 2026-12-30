@@ -49,4 +49,5 @@
 @push('modales')
     @include('modulos.configuracion.modales.valor')
     @include('modulos.configuracion.modales.etapa-prestamo')
+    @include('modulos.configuracion.modales.estado-cliente')
 @endpush

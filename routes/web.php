@@ -3,6 +3,7 @@
 use App\Demo\DatosDemo;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\ConfiguracionController;
+use App\Http\Controllers\EstadoClienteController;
 use App\Http\Controllers\EtapaPrestamoController;
 use Illuminate\Support\Facades\Route;
 
@@ -141,6 +142,13 @@ Route::post('/configuracion/etapas-prestamo', [EtapaPrestamoController::class, '
 Route::put('/configuracion/etapas-prestamo/{etapa}', [EtapaPrestamoController::class, 'update'])
     ->whereNumber('etapa')
     ->name('configuracion.etapas.update');
+
+// Configuración → Estados internos del cliente: crear y editar (EstadoClienteController)
+Route::post('/configuracion/estados', [EstadoClienteController::class, 'store'])
+    ->name('configuracion.estados.store');
+Route::put('/configuracion/estados/{estado}', [EstadoClienteController::class, 'update'])
+    ->whereNumber('estado')
+    ->name('configuracion.estados.update');
 
 Route::get('/seguridad', fn () => view('modulos.seguridad.index', [
     'usuarios' => DatosDemo::usuarios(),
