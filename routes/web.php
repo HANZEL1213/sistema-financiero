@@ -2,6 +2,11 @@
 
 use App\Demo\DatosDemo;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\ConfiguracionController;
+use App\Http\Controllers\EstadoClienteController;
+use App\Http\Controllers\SocioController;
+use App\Http\Controllers\ValorSistemaController;
+use App\Http\Controllers\EtapaPrestamoController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -106,9 +111,12 @@ Route::get('/prestamos', fn () => view('modulos.prestamos.index', [
 ]))->name('prestamos.index');
 
 /* ---------- Socios ---------- */
-Route::get('/socios', fn () => view('modulos.socios.index', [
-    'socios' => DatosDemo::socios(),
-]))->name('socios.index');
+// Socios: cuentas de usuarios con rol socio. Crear, editar y desactivar; no se borran (SocioController)
+Route::get('/socios', [SocioController::class, 'index'])->name('socios.index');
+Route::post('/socios', [SocioController::class, 'store'])->name('socios.store');
+Route::put('/socios/{socio}', [SocioController::class, 'update'])
+    ->whereNumber('socio')
+    ->name('socios.update');
 
 /* ---------- Referidos ---------- */
 Route::get('/referidos', fn () => view('modulos.referidos.index', [
@@ -130,13 +138,27 @@ require __DIR__ . '/modulos/bancos.php';
 require __DIR__ . '/modulos/machotes.php';
 
 /* ---------- Administración ---------- */
-Route::get('/configuracion', fn () => view('modulos.configuracion.index', [
-    'etapasProceso'  => DatosDemo::etapasProceso(),
-    'etapasPrestamo' => DatosDemo::etapasPrestamo(),
-    'estados'        => DatosDemo::estadosInternos(),
-    'codigosCic'     => DatosDemo::codigosCic(),
-    'tiposReferidor' => DatosDemo::tiposReferidor(),
-]))->name('configuracion.index');
+// Configuración: catálogos del sistema (ConfiguracionController)
+Route::get('/configuracion', [ConfiguracionController::class, 'index'])->name('configuracion.index');
+
+// Configuración → Etapas del préstamo: crear y editar (EtapaPrestamoController)
+Route::post('/configuracion/etapas-prestamo', [EtapaPrestamoController::class, 'store'])
+    ->name('configuracion.etapas.store');
+Route::put('/configuracion/etapas-prestamo/{etapa}', [EtapaPrestamoController::class, 'update'])
+    ->whereNumber('etapa')
+    ->name('configuracion.etapas.update');
+
+// Configuración → Estados internos del cliente: crear y editar (EstadoClienteController)
+Route::post('/configuracion/estados', [EstadoClienteController::class, 'store'])
+    ->name('configuracion.estados.store');
+Route::put('/configuracion/estados/{estado}', [EstadoClienteController::class, 'update'])
+    ->whereNumber('estado')
+    ->name('configuracion.estados.update');
+
+// Valores del sistema (tabla configuracion): solo se edita el valor, las claves las define la base
+Route::put('/configuracion/valores/{valor}', [ValorSistemaController::class, 'update'])
+    ->where('valor', '[a-z_]+')
+    ->name('configuracion.valores.update');
 
 Route::get('/seguridad', fn () => view('modulos.seguridad.index', [
     'usuarios' => DatosDemo::usuarios(),

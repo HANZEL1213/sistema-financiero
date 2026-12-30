@@ -8,19 +8,23 @@
 
 @php
     $secciones = [
-        'etapas-proceso'  => 'Etapas del proceso',
         'etapas-prestamo' => 'Etapas del préstamo',
         'estados'         => 'Estados internos',
         'cic'             => 'Niveles CIC (SUGEF)',
         'referidor'       => 'Tipos de referidor',
-        'comision'        => '% de comisión',
+        'valores'         => 'Valores del sistema',
     ];
 @endphp
 
 @section('contenido')
     <x-encabezado-modulo icono="gear" color="gris" titulo="Configuración" descripcion="Valores que usa el sistema en listas y etiquetas." />
 
-    <div class="grid grid-cols-1 gap-6 lg:grid-cols-4" x-data="pestanas('etapas-proceso')">
+    {{-- Aviso cuando algo se guardó (lo envía el controlador con ->with('exito', ...)) --}}
+    @if (session('exito'))
+        <div x-data x-init="$store.aviso.mostrar({{ \Illuminate\Support\Js::from(session('exito')) }})"></div>
+    @endif
+
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-4" x-data="pestanas('etapas-prestamo')">
         {{-- Menú de secciones --}}
         <nav class="h-fit rounded-2xl border border-gray-200 bg-white p-2 dark:border-gray-800 dark:bg-white/[0.03]">
             @foreach ($secciones as $clave => $texto)
@@ -42,5 +46,7 @@
 @endsection
 
 @push('modales')
-    @include('modulos.configuracion.modales.valor')
+    @include('modulos.configuracion.modales.etapa-prestamo')
+    @include('modulos.configuracion.modales.estado-cliente')
+    @include('modulos.configuracion.modales.valor-sistema')
 @endpush

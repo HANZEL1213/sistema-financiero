@@ -65,7 +65,8 @@ return [
     |
     */
 
-    'timezone' => 'UTC',
+    // Hora de Costa Rica (igual que la conexión a PostgreSQL en config/database.php)
+    'timezone' => 'America/Costa_Rica',
 
     /*
     |--------------------------------------------------------------------------
