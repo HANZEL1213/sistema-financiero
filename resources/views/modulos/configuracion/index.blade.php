@@ -14,6 +14,7 @@
         'cic'             => 'Niveles CIC (SUGEF)',
         'referidor'       => 'Tipos de referidor',
         'comision'        => '% de comisión',
+        'valores'         => 'Valores del sistema',
     ];
 @endphp
 
@@ -50,4 +51,5 @@
     @include('modulos.configuracion.modales.valor')
     @include('modulos.configuracion.modales.etapa-prestamo')
     @include('modulos.configuracion.modales.estado-cliente')
+    @include('modulos.configuracion.modales.valor-sistema')
 @endpush

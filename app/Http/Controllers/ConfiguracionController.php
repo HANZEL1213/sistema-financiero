@@ -5,10 +5,13 @@ namespace App\Http\Controllers;
 use App\Demo\DatosDemo;
 use App\Models\BuroRango;
 use App\Models\Cliente;
+use App\Models\Configuracion;
 use App\Models\EstadoCliente;
 use App\Models\EtapaPrestamo;
 use App\Models\Prestamo;
 use App\Support\ColoresCatalogo;
+use App\Support\ValoresSistema;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Configuración: catálogos del sistema (una sola página con secciones).
@@ -16,6 +19,7 @@ use App\Support\ColoresCatalogo;
  *   - Etapas del préstamo: tabla etapas_prestamo.
  *   - Estados internos: tabla estados_cliente.
  *   - Niveles CIC: tabla buro_rangos (solo lectura).
+ *   - Valores del sistema: tabla configuracion.
  *   - Lo demás sigue con DatosDemo hasta su paso.
  */
 class ConfiguracionController extends Controller
@@ -27,6 +31,7 @@ class ConfiguracionController extends Controller
             'etapasPrestamo' => $this->etapasPrestamo(),
             'estados'        => $this->estadosCliente(),
             'nivelesCic'     => $this->nivelesCic(),
+            'valoresSistema' => $this->valoresSistema(),
             'tiposReferidor' => DatosDemo::tiposReferidor(),
         ]);
     }
@@ -103,5 +108,37 @@ class ConfiguracionController extends Controller
 
             return $nivel;
         })->all();
+    }
+
+    /**
+     * Valores ajustables (tabla configuracion), en el orden y grupo de App\Support\ValoresSistema.
+     * Incluye quién y cuándo lo cambió por última vez.
+     */
+    private function valoresSistema(): array
+    {
+        return Configuracion::query()
+            ->leftJoin('usuarios', 'usuarios.id', '=', 'configuracion.actualizado_por')
+            ->select('configuracion.*', DB::raw("trim(usuarios.nombre || ' ' || coalesce(usuarios.apellidos, '')) as actualizado_nombre"))
+            ->get()
+            ->sortBy(fn (Configuracion $fila) => ValoresSistema::orden($fila->clave))
+            ->map(function (Configuracion $fila) {
+                $info = ValoresSistema::de($fila->clave);
+
+                return [
+                    'clave'          => $fila->clave,
+                    'valor'          => $fila->valor,
+                    'valorPantalla'  => ValoresSistema::mostrar($fila->clave, $fila->valor),
+                    'descripcion'    => $fila->descripcion,
+                    'grupo'          => $info['grupo'],
+                    'unidad'         => $info['unidad'],
+                    'min'            => $info['min'],
+                    'max'            => $info['max'],
+                    // La app trabaja en UTC; solo para mostrar se pasa a la hora de Costa Rica
+                    'actualizadoEn'  => $fila->actualizado_en?->copy()->timezone('America/Costa_Rica')->format('d/m/Y H:i'),
+                    'actualizadoPor' => $fila->actualizado_nombre ?: null,
+                ];
+            })
+            ->values()
+            ->all();
     }
 }

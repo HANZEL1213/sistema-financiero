@@ -4,6 +4,7 @@ use App\Demo\DatosDemo;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\ConfiguracionController;
 use App\Http\Controllers\EstadoClienteController;
+use App\Http\Controllers\ValorSistemaController;
 use App\Http\Controllers\EtapaPrestamoController;
 use Illuminate\Support\Facades\Route;
 
@@ -149,6 +150,11 @@ Route::post('/configuracion/estados', [EstadoClienteController::class, 'store'])
 Route::put('/configuracion/estados/{estado}', [EstadoClienteController::class, 'update'])
     ->whereNumber('estado')
     ->name('configuracion.estados.update');
+
+// Valores del sistema (tabla configuracion): solo se edita el valor, las claves las define la base
+Route::put('/configuracion/valores/{valor}', [ValorSistemaController::class, 'update'])
+    ->where('valor', '[a-z_]+')
+    ->name('configuracion.valores.update');
 
 Route::get('/seguridad', fn () => view('modulos.seguridad.index', [
     'usuarios' => DatosDemo::usuarios(),
