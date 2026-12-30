@@ -14,22 +14,10 @@
         </x-nota>
     </div>
 
-    @forelse (collect($valoresSistema)->groupBy('grupo') as $grupo => $filas)
+    @forelse ($valoresSistema as $grupo => $filas)
         <h3 class="px-5 pt-5 text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">{{ $grupo }}</h3>
         <x-tabla :columnas="['Qué controla', 'Valor', 'Último cambio', 'Acciones']">
             @foreach ($filas as $fila)
-                @php
-                    $datosValor = [
-                        'titulo'      => 'Editar valor',
-                        'url'         => route('configuracion.valores.update', $fila['clave']),
-                        'clave'       => $fila['clave'],
-                        'descripcion' => $fila['descripcion'],
-                        'valor'       => $fila['valor'],
-                        'unidad'      => $fila['unidad'],
-                        'min'         => $fila['min'],
-                        'max'         => $fila['max'],
-                    ];
-                @endphp
                 <tr>
                     <td class="!whitespace-normal">
                         <p class="font-medium text-gray-800 dark:text-white/90">{{ $fila['descripcion'] ?: $fila['clave'] }}</p>
@@ -42,7 +30,7 @@
                             <span class="block">por {{ $fila['actualizadoPor'] }}</span>
                         @endif
                     </td>
-                    <td><x-acciones-fila editar="valorSistema" :datos="$datosValor" /></td>
+                    <td><x-acciones-fila editar="valorSistema" :datos="$fila['formulario']" /></td>
                 </tr>
             @endforeach
         </x-tabla>

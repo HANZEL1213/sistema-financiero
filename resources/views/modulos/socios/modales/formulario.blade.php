@@ -3,11 +3,8 @@
     La vista le pasa la URL y el método (POST para crear, PUT para editar):
       $store.modal.abrir('socio', { titulo, url, metodo, id, nombre, apellidos, correo, cedula, telefono, activo, nuevo })
     La contraseña inicial solo se pide al crear. Cambiarla después es parte de Seguridad.
-    Si la validación falla, se vuelve a abrir con lo que se había escrito (abajo).
+    Si la validación falla, socios/index lo vuelve a abrir con lo que se había escrito.
 --}}
-@php
-    $conErrores = $errors->any() && old('formulario') === 'socio';
-@endphp
 <x-modal id="socio" titulo="Nuevo socio" titulo-dinamico="$store.modal.datos.titulo" guardar="Guardar socio"
     servidor x-bind:action="$store.modal.datos.url">
     <input type="hidden" name="_method" x-bind:value="$store.modal.datos.metodo ?? 'POST'">
@@ -16,7 +13,7 @@
     <input type="hidden" name="socio_id" x-bind:value="$store.modal.datos.id ?? ''">
 
     {{-- Errores de validación que devolvió el servidor --}}
-    @if ($conErrores)
+    @if ($formularioConError)
         <div role="alert" class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-400">
             @foreach ($errors->all() as $error)
                 <p>{{ $error }}</p>
@@ -52,24 +49,3 @@
     </x-formulario.fila>
     <x-nota color="azul">💡 Cambiar el estado a <b>Inactiva</b> no elimina al socio: ya no puede iniciar sesión y deja de asignarse a nuevos clientes, pero conserva sus clientes y comisiones.</x-nota>
 </x-modal>
-
-{{-- Si la validación falló, se vuelve a abrir el formulario con lo que se había escrito (nunca la contraseña) --}}
-@if ($conErrores)
-    @php
-        $editando = old('_method') === 'PUT';
-        $anterior = [
-            'titulo'    => $editando ? 'Editar socio' : 'Nuevo socio',
-            'url'       => $editando ? route('socios.update', (int) old('socio_id')) : route('socios.store'),
-            'metodo'    => old('_method', 'POST'),
-            'id'        => old('socio_id'),
-            'nombre'    => old('nombre'),
-            'apellidos' => old('apellidos'),
-            'correo'    => old('correo'),
-            'cedula'    => old('cedula'),
-            'telefono'  => old('telefono'),
-            'activo'    => old('activo', '1'),
-            'nuevo'     => ! $editando,
-        ];
-    @endphp
-    <div x-data x-init="$store.modal.abrir('socio', {{ \Illuminate\Support\Js::from($anterior) }})"></div>
-@endif

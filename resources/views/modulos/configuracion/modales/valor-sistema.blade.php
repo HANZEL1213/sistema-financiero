@@ -3,11 +3,8 @@
     La sección le pasa los datos de la fila:
       $store.modal.abrir('valorSistema', { titulo, url, clave, descripcion, valor, unidad, min, max })
     Solo se envía el valor; la clave y la descripción se muestran pero no se cambian.
-    Si la validación falla, se vuelve a abrir con lo que se había escrito (abajo).
+    Si la validación falla, configuracion/index lo vuelve a abrir con lo que se había escrito.
 --}}
-@php
-    $conErrores = $errors->any() && old('formulario') === 'valor_sistema';
-@endphp
 <x-modal id="valorSistema" titulo="Editar valor" titulo-dinamico="$store.modal.datos.titulo" guardar="Guardar valor" ancho="sm"
     servidor x-bind:action="$store.modal.datos.url">
     <input type="hidden" name="_method" value="PUT">
@@ -16,7 +13,7 @@
     <input type="hidden" name="clave" x-bind:value="$store.modal.datos.clave ?? ''">
 
     {{-- Errores de validación que devolvió el servidor --}}
-    @if ($conErrores)
+    @if (($formularioConError['modal'] ?? null) === 'valorSistema')
         <div role="alert" class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-400">
             @foreach ($errors->all() as $error)
                 <p>{{ $error }}</p>
@@ -38,22 +35,3 @@
         a <span x-text="Number($store.modal.datos.max ?? 0).toLocaleString('es-CR')"></span>.
     </p>
 </x-modal>
-
-{{-- Si la validación falló, se vuelve a abrir el formulario con lo que se había escrito --}}
-@if ($conErrores)
-    @php
-        $actual = collect($valoresSistema)->firstWhere('clave', old('clave'));
-    @endphp
-    @if ($actual)
-        <div x-data x-init="$store.modal.abrir('valorSistema', {{ \Illuminate\Support\Js::from([
-            'titulo'      => 'Editar valor',
-            'url'         => route('configuracion.valores.update', $actual['clave']),
-            'clave'       => $actual['clave'],
-            'descripcion' => $actual['descripcion'],
-            'valor'       => old('valor'),
-            'unidad'      => $actual['unidad'],
-            'min'         => $actual['min'],
-            'max'         => $actual['max'],
-        ]) }})"></div>
-    @endif
-@endif

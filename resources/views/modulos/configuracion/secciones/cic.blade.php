@@ -5,16 +5,9 @@
     calcula el puntaje del Comportamiento de Pago Histórico (CPH) de los últimos
     48 meses y lo ubica en nivel 1, 2 o 3. Los rangos de puntaje salen de la base;
     aquí solo se muestran (sin editar ni eliminar).
-    El significado y el riesgo de cada nivel son los de la SUGEF (texto fijo).
+    El significado y el riesgo de cada nivel (texto fijo de la SUGEF) los agrega
+    ConfiguracionController@nivelesCic.
 --}}
-@php
-    $significado = [
-        1 => ['nombre' => 'Bueno',      'riesgo' => 'Bajo',  'detalle' => 'Pagó a tiempo o con muy pocos días de atraso.'],
-        2 => ['nombre' => 'Aceptable',  'riesgo' => 'Medio', 'detalle' => 'Tuvo algunos atrasos en sus pagos.'],
-        3 => ['nombre' => 'Deficiente', 'riesgo' => 'Alto',  'detalle' => 'Atrasos graves o deudas en mora. Puede tardar años en mejorar.'],
-    ];
-@endphp
-
 <x-tarjeta titulo="Niveles del CIC (SUGEF)" descripcion="Comportamiento de Pago Histórico (CPH) de los últimos 48 meses." :relleno="false">
     <x-slot:acciones>
         <span class="inline-flex items-center gap-1 rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-600 dark:bg-white/10 dark:text-gray-300">
@@ -33,7 +26,6 @@
     <div class="mt-4">
         <x-tabla :columnas="['Nivel', 'Significado', 'Puntaje SUGEF', 'Qué quiere decir', 'Nivel de riesgo']">
             @forelse ($nivelesCic as $rango)
-                @php $info = $significado[$rango['nivel']] ?? ['nombre' => $rango['nombre'], 'riesgo' => null, 'detalle' => '']; @endphp
                 <tr>
                     <td>
                         <div class="flex items-center gap-2">
@@ -41,18 +33,14 @@
                             <span class="text-xs text-gray-500">CPH {{ $rango['nivel'] }}</span>
                         </div>
                     </td>
-                    <td class="font-medium text-gray-800 dark:text-white/90">{{ $info['nombre'] }}</td>
+                    <td class="font-medium text-gray-800 dark:text-white/90">{{ $rango['significado'] }}</td>
                     <td class="font-mono text-sm">
-                        @if ($rango['puntajeDesde'] === null)
-                            Hasta {{ $rango['puntajeHasta'] }}
-                        @else
-                            Más de {{ $rango['puntajeDesde'] }} y hasta {{ $rango['puntajeHasta'] }}
-                        @endif
+                        {{ $rango['puntaje'] }}
                     </td>
-                    <td class="!whitespace-normal text-sm text-gray-600 dark:text-gray-400">{{ $info['detalle'] }}</td>
+                    <td class="!whitespace-normal text-sm text-gray-600 dark:text-gray-400">{{ $rango['detalle'] }}</td>
                     <td class="text-right">
-                        @if ($info['riesgo'])
-                            <x-etiqueta catalogo="nivel" :valor="$info['riesgo']" />
+                        @if ($rango['riesgo'])
+                            <x-etiqueta catalogo="nivel" :valor="$rango['riesgo']" />
                         @else
                             <span class="text-gray-400">—</span>
                         @endif

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\EtapaPrestamoRequest;
 use App\Models\BuroRango;
 use App\Models\Cliente;
 use App\Models\Configuracion;
@@ -15,7 +16,9 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Configuración: catálogos del sistema (una sola página con secciones).
- * Todas las secciones leen de la base:
+ * Todas las secciones leen de la base. El controlador prepara todo lo que la vista
+ * muestra (datos de cada fila, de "Nuevo" y de "Editar", y el formulario que falló);
+ * la vista solo dibuja.
  *   - Etapas del préstamo: tabla etapas_prestamo.
  *   - Estados internos: tabla estados_cliente.
  *   - Niveles CIC: tabla buro_rangos (solo lectura).
@@ -24,14 +27,46 @@ use Illuminate\Support\Facades\DB;
  */
 class ConfiguracionController extends Controller
 {
+    /** Secciones del menú (clave => texto). La clave es el nombre del archivo en configuracion/secciones. */
+    private const SECCIONES = [
+        'etapas-prestamo' => 'Etapas del préstamo',
+        'estados'         => 'Estados internos',
+        'cic'             => 'Niveles CIC (SUGEF)',
+        'referidor'       => 'Tipos de referidor',
+        'valores'         => 'Valores del sistema',
+    ];
+
+    /** Significado de cada nivel según la SUGEF (texto fijo: buro_rangos solo guarda el puntaje). */
+    private const SIGNIFICADO_CIC = [
+        1 => ['significado' => 'Bueno',      'riesgo' => 'Bajo',  'detalle' => 'Pagó a tiempo o con muy pocos días de atraso.'],
+        2 => ['significado' => 'Aceptable',  'riesgo' => 'Medio', 'detalle' => 'Tuvo algunos atrasos en sus pagos.'],
+        3 => ['significado' => 'Deficiente', 'riesgo' => 'Alto',  'detalle' => 'Atrasos graves o deudas en mora. Puede tardar años en mejorar.'],
+    ];
+
     public function index()
     {
+        $etapas = $this->etapasPrestamo();
+        $estados = $this->estadosCliente();
+        $valores = $this->valoresSistema();
+
         return view('modulos.configuracion.index', [
-            'etapasPrestamo' => $this->etapasPrestamo(),
-            'estados'        => $this->estadosCliente(),
+            'secciones'      => self::SECCIONES,
+            'colores'        => ColoresCatalogo::OPCIONES,   // los mismos nombres de color que usa la base
+            'etapasPrestamo' => $etapas,
+            'nuevaEtapa'     => [
+                'titulo' => 'Nueva etapa del préstamo', 'url' => route('configuracion.etapas.store'), 'metodo' => 'POST',
+                'orden'  => collect($etapas)->max('orden') + 1,   // por defecto, al final
+                'color'  => 'azul', 'activa' => '1',
+            ],
+            'estados'        => $estados,
+            'nuevoEstado'    => [
+                'titulo' => 'Nuevo estado', 'url' => route('configuracion.estados.store'), 'metodo' => 'POST',
+                'color'  => 'azul', 'activo' => '1',
+            ],
             'nivelesCic'     => $this->nivelesCic(),
-            'valoresSistema' => $this->valoresSistema(),
+            'valoresSistema' => collect($valores)->groupBy('grupo')->all(),
             'tiposReferidor' => $this->tiposReferidor(),
+            'formularioConError' => $this->formularioConError($etapas, $estados, $valores),
         ]);
     }
 
@@ -59,6 +94,19 @@ class ConfiguracionController extends Controller
             'final'       => $etapa->cierraPrestamo(),
             'aprobacion'  => mb_strtolower($etapa->nombre) === 'aprobado',
             'prestamos'   => $prestamosPorEtapa[$etapa->id] ?? 0,
+            // Valores para llenar el modal "Editar"
+            'formulario'  => [
+                'titulo'      => 'Editar etapa del préstamo',
+                'url'         => route('configuracion.etapas.update', $etapa->id),
+                'metodo'      => 'PUT',
+                'id'          => $etapa->id,
+                'nombre'      => $etapa->nombre,
+                'descripcion' => $etapa->descripcion,
+                'orden'       => $etapa->orden,
+                'color'       => $etapa->color,
+                'activa'      => $etapa->activa ? '1' : '0',
+                'reservada'   => in_array(mb_strtolower($etapa->nombre), EtapaPrestamoRequest::RESERVADAS),
+            ],
         ])->all();
     }
 
@@ -83,13 +131,25 @@ class ConfiguracionController extends Controller
             'activo'        => $estado->activo,
             'reservado'     => $estado->reservado,
             'clientes'      => $clientesPorEstado[$estado->id] ?? 0,
+            // Valores para llenar el modal "Editar"
+            'formulario'    => [
+                'titulo'      => $estado->reservado ? 'Editar estado reservado' : 'Editar estado',
+                'url'         => route('configuracion.estados.update', $estado->id),
+                'metodo'      => 'PUT',
+                'id'          => $estado->id,
+                'nombre'      => $estado->nombre,
+                'descripcion' => $estado->descripcion,
+                'color'       => $estado->color,
+                'activo'      => $estado->activo ? '1' : '0',
+                'reservado'   => $estado->reservado,
+            ],
         ])->all();
     }
 
     /**
      * Niveles del CIC según el puntaje SUGEF (solo lectura).
      * Cada nivel aplica desde el puntaje máximo del anterior (sin incluirlo) hasta el suyo, inclusive.
-     *   puntajeDesde = null en el nivel 1 (empieza en 0.00, que es "sin historial")
+     * El nivel 1 empieza en 0.00, que es "sin historial".
      */
     private function nivelesCic(): array
     {
@@ -99,10 +159,12 @@ class ConfiguracionController extends Controller
             $nivel = [
                 'nivel'         => $rango->nivel,
                 'nombre'        => $rango->nombre,
-                'puntajeDesde'  => $anterior,
-                'puntajeHasta'  => $rango->puntaje_max,
+                // "Hasta 2.33" en el nivel 1; "Más de 2.33 y hasta 3.66" en los demás
+                'puntaje'       => $anterior === null
+                    ? "Hasta {$rango->puntaje_max}"
+                    : "Más de {$anterior} y hasta {$rango->puntaje_max}",
                 'colorEtiqueta' => ColoresCatalogo::enPantalla($rango->color),
-            ];
+            ] + (self::SIGNIFICADO_CIC[$rango->nivel] ?? ['significado' => $rango->nombre, 'riesgo' => null, 'detalle' => '']);
             $anterior = $rango->puntaje_max;
 
             return $nivel;
@@ -135,6 +197,17 @@ class ConfiguracionController extends Controller
                     // La app trabaja en UTC; solo para mostrar se pasa a la hora de Costa Rica
                     'actualizadoEn'  => $fila->actualizado_en?->copy()->timezone('America/Costa_Rica')->format('d/m/Y H:i'),
                     'actualizadoPor' => $fila->actualizado_nombre ?: null,
+                    // Valores para llenar el modal "Editar"
+                    'formulario'     => [
+                        'titulo'      => 'Editar valor',
+                        'url'         => route('configuracion.valores.update', $fila->clave),
+                        'clave'       => $fila->clave,
+                        'descripcion' => $fila->descripcion,
+                        'valor'       => $fila->valor,
+                        'unidad'      => $info['unidad'],
+                        'min'         => $info['min'],
+                        'max'         => $info['max'],
+                    ],
                 ];
             })
             ->values()
@@ -171,5 +244,51 @@ class ConfiguracionController extends Controller
                 'clientes' => (int) $conteo->externo, 'externos' => ReferidorExterno::where('activo', true)->count(),
             ],
         ];
+    }
+
+    /* ---------- Formulario con error ---------- */
+
+    /**
+     * Si falló la validación de algún formulario: cuál modal reabrir y con qué datos
+     * (lo que se había escrito). El campo oculto "formulario" dice cuál fue.
+     * Devuelve ['modal' => id del modal, 'datos' => valores] o null.
+     */
+    private function formularioConError(array $etapas, array $estados, array $valores): ?array
+    {
+        if (! session('errors')?->getBag('default')->any()) {
+            return null;
+        }
+
+        $editando = old('_method') === 'PUT';
+
+        return match (old('formulario')) {
+            'etapa_prestamo' => ['modal' => 'etapaPrestamo', 'datos' => [
+                'titulo'      => $editando ? 'Editar etapa del préstamo' : 'Nueva etapa del préstamo',
+                'url'         => $editando ? route('configuracion.etapas.update', (int) old('etapa_id')) : route('configuracion.etapas.store'),
+                'metodo'      => old('_method', 'POST'),
+                'id'          => old('etapa_id'),
+                'nombre'      => old('nombre'),
+                'descripcion' => old('descripcion'),
+                'orden'       => old('orden'),
+                'color'       => old('color'),
+                'activa'      => old('activa'),
+                'reservada'   => (bool) (collect($etapas)->firstWhere('id', (int) old('etapa_id'))['formulario']['reservada'] ?? false),
+            ]],
+            'estado_cliente' => ['modal' => 'estadoCliente', 'datos' => [
+                'titulo'      => $editando ? 'Editar estado' : 'Nuevo estado',
+                'url'         => $editando ? route('configuracion.estados.update', (int) old('estado_id')) : route('configuracion.estados.store'),
+                'metodo'      => old('_method', 'POST'),
+                'id'          => old('estado_id'),
+                'nombre'      => old('nombre'),
+                'descripcion' => old('descripcion'),
+                'color'       => old('color'),
+                'activo'      => old('activo'),
+                'reservado'   => (bool) (collect($estados)->firstWhere('id', (int) old('estado_id'))['reservado'] ?? false),
+            ]],
+            'valor_sistema' => ($fila = collect($valores)->firstWhere('clave', old('clave')))
+                ? ['modal' => 'valorSistema', 'datos' => ['valor' => old('valor')] + $fila['formulario']]
+                : null,
+            default => null,
+        };
     }
 }

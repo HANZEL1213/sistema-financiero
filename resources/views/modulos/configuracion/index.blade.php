@@ -1,27 +1,18 @@
 {{-- ============================================================
      CONFIGURACIÓN (catálogos del sistema)
-     Cada sección está en configuracion/secciones.
+     Cada sección está en configuracion/secciones. Los datos los prepara
+     ConfiguracionController@index; aquí solo se muestran.
      ============================================================ --}}
 @extends('layouts.app')
 
 @section('titulo', 'Configuración')
-
-@php
-    $secciones = [
-        'etapas-prestamo' => 'Etapas del préstamo',
-        'estados'         => 'Estados internos',
-        'cic'             => 'Niveles CIC (SUGEF)',
-        'referidor'       => 'Tipos de referidor',
-        'valores'         => 'Valores del sistema',
-    ];
-@endphp
 
 @section('contenido')
     <x-encabezado-modulo icono="gear" color="gris" titulo="Configuración" descripcion="Valores que usa el sistema en listas y etiquetas." />
 
     {{-- Aviso cuando algo se guardó (lo envía el controlador con ->with('exito', ...)) --}}
     @if (session('exito'))
-        <div x-data x-init="$store.aviso.mostrar({{ \Illuminate\Support\Js::from(session('exito')) }})"></div>
+        <div x-data x-init="$store.aviso.mostrar({{ Js::from(session('exito')) }})"></div>
     @endif
 
     <div class="grid grid-cols-1 gap-6 lg:grid-cols-4" x-data="pestanas('etapas-prestamo')">
@@ -49,4 +40,9 @@
     @include('modulos.configuracion.modales.etapa-prestamo')
     @include('modulos.configuracion.modales.estado-cliente')
     @include('modulos.configuracion.modales.valor-sistema')
+
+    {{-- Si la validación falló, se vuelve a abrir el formulario con lo que se había escrito --}}
+    @if ($formularioConError)
+        <div x-data x-init="$store.modal.abrir({{ Js::from($formularioConError['modal']) }}, {{ Js::from($formularioConError['datos']) }})"></div>
+    @endif
 @endpush
