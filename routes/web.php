@@ -2,6 +2,7 @@
 
 use App\Demo\DatosDemo;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\ConfiguracionController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -135,13 +136,8 @@ Route::get('/machotes', fn () => view('modulos.machotes.index', [
 ]))->name('machotes.index');
 
 /* ---------- Administración ---------- */
-Route::get('/configuracion', fn () => view('modulos.configuracion.index', [
-    'etapasProceso'  => DatosDemo::etapasProceso(),
-    'etapasPrestamo' => DatosDemo::etapasPrestamo(),
-    'estados'        => DatosDemo::estadosInternos(),
-    'codigosCic'     => DatosDemo::codigosCic(),
-    'tiposReferidor' => DatosDemo::tiposReferidor(),
-]))->name('configuracion.index');
+// Configuración: catálogos del sistema (ConfiguracionController)
+Route::get('/configuracion', [ConfiguracionController::class, 'index'])->name('configuracion.index');
 
 Route::get('/seguridad', fn () => view('modulos.seguridad.index', [
     'usuarios' => DatosDemo::usuarios(),
