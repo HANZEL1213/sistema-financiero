@@ -263,16 +263,6 @@ class DatosDemo
         ];
     }
 
-    /* ---------- Machotes ---------- */
-    public static function machotes(): array
-    {
-        return [
-            ['id' => 'M-001', 'nombre' => 'Machote BAC — Solicitud personal', 'banco' => 'BAC Credomatic', 'tipo' => 'PDF', 'archivo' => 'machote_bac_solicitud.pdf', 'actualizado' => '10/10/2026'],
-            ['id' => 'M-002', 'nombre' => 'Machote BN — Orden patronal', 'banco' => 'Banco Nacional', 'tipo' => 'PDF', 'archivo' => 'machote_bn_orden.pdf', 'actualizado' => '02/09/2026'],
-            ['id' => 'M-003', 'nombre' => 'Machote Scotiabank — Formulario', 'banco' => 'Scotiabank', 'tipo' => 'DOCX', 'archivo' => 'machote_scotia.docx', 'actualizado' => '20/10/2026'],
-        ];
-    }
-
     /* ---------- Buró de crédito ---------- */
     public static function buro(): array
     {
