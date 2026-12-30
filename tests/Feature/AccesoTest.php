@@ -196,7 +196,7 @@ class AccesoTest extends TestCase
     public function test_clientes_por_revisar_no_salen_en_la_lista_normal(): void
     {
         $c = $this->crearCliente('Pendiente');
-        $c->update(['estado_id' => Cliente::ESTADO_POR_REVISAR]);
+        $c->update(['registro' => Cliente::POR_REVISAR]);
 
         $this->assertFalse(Cliente::whereKey($c->id)->exists());
         $this->assertTrue(Cliente::sinFiltroVisible()->whereKey($c->id)->exists());

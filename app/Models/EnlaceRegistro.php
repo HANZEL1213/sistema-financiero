@@ -23,6 +23,7 @@ class EnlaceRegistro extends Model
     protected $fillable = [
         'cliente_id', 'token_hash', 'para_quien', 'whatsapp', 'generado_por',
         'estado', 'vence_en', 'abierto_en', 'paso_actual', 'enviado_en',
+        'secciones_a_corregir', 'mensaje_correccion',
     ];
 
     protected function casts(): array

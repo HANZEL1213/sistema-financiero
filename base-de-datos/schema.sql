@@ -40,7 +40,7 @@ begin
 end $$;
 
 create type rol_usuario        as enum ('super_admin', 'socio', 'ejecutivo');          -- REQ-003
-create type origen_cliente     as enum ('directo', 'referido', 'enlace_externo');      -- REQ-024, REQ-018
+create type origen_cliente     as enum ('directo', 'enlace_externo');                  -- REQ-018; si lo refirieron lo dicen las columnas referidor_*
 create type tipo_beneficiario  as enum ('socio', 'referidor', 'ejecutivo');            -- REQ-032 a REQ-035
 create type tipo_telefono      as enum ('celular', 'casa', 'trabajo');                 -- REQ-005
 create type tipo_ingreso       as enum ('asalariado', 'independiente');                -- REQ-005
@@ -48,6 +48,7 @@ create type tipo_entidad       as enum ('banco', 'cooperativa');                
 create type estado_enlace      as enum ('activo', 'reemplazado', 'cancelado');          -- REQ-018; "vencido" se deduce de vence_en
 create type estado_archivo     as enum ('activo', 'por_borrar');                       -- REQ-006
 create type resultado_bitacora as enum ('ok', 'denegado');                             -- RNF-005
+create type estado_registro    as enum ('por_revisar', 'correccion_pedida', 'aprobado', 'rechazado');  -- REQ-013, REQ-018
 
 
 -- ---------------------------------------------------------------------
@@ -98,7 +99,7 @@ create table etapas_prestamo (
 );
 create unique index ux_etapas_nombre on etapas_prestamo (lower(nombre));
 
---@ Clientes | REQ-013, REQ-018 | Estados internos del cliente. El sistema reconoce por su nombre "Sin definir" (el estado de todo cliente nuevo registrado directo o ya aprobado), "Rechazado" y los dos del registro por enlace: "Por revisar" (recién enviado el formulario) y "Corrección pedida". Los cuatro están reservados y no se pueden renombrar ni borrar; los demás valores están por definir.
+--@ Clientes | REQ-013 | Clasificación que el asesor le da al cliente. "Sin definir" es el valor por defecto y está reservado; los demás valores están por definir. El avance del registro (por revisar, aprobado, rechazado) no va aquí: va en clientes.registro.
 create table estados_cliente (
   id                 smallint generated always as identity primary key,
   nombre             text not null,
@@ -179,7 +180,7 @@ create table referidores_externos (
 );
 create unique index ux_ref_externos_cedula on referidores_externos (cedula) where cedula is not null;
 
---@ Clientes | REQ-005, REQ-006, REQ-007, REQ-013 | Datos principales del cliente. Guarda quién lo refirió, si alguien lo refirió, con una columna por tipo de referidor. También sostiene el registro por enlace: el cliente se crea al enviar el formulario, en estado "Por revisar". Los datos ampliados y los teléfonos van en tablas aparte.
+--@ Clientes | REQ-005, REQ-006, REQ-007, REQ-013 | Datos principales del cliente. Guarda quién lo refirió, si alguien lo refirió, con una columna por tipo de referidor. También sostiene el registro por enlace: el cliente se crea al enviar el formulario, con registro "por_revisar". Los datos ampliados y los teléfonos van en tablas aparte.
 create table clientes (
   id                 bigint generated always as identity primary key,
   codigo             text generated always as ('CL-' || case when id < 10000 then lpad(id::text, 4, '0') else id::text end) stored,
@@ -187,27 +188,29 @@ create table clientes (
   apellidos          text,                                       -- obligatorio al registrar directo
   cedula             text,                                       -- única una vez aprobado el cliente; en revisión puede repetirse
   correo             text,
-  estado_id          smallint not null default 1 references estados_cliente(id),  -- 1 = "Sin definir"; por enlace nace en 3 = "Por revisar"
-  estado_desde       timestamptz not null default now(),         -- desde cuándo está en este estado
+  estado_id          smallint not null default 1 references estados_cliente(id),  -- clasificación del asesor; 1 = "Sin definir"
+  estado_desde       timestamptz not null default now(),         -- desde cuándo tiene esta clasificación
+  registro           estado_registro not null default 'aprobado',  -- por enlace nace en 'por_revisar'
+  registro_desde     timestamptz not null default now(),         -- desde cuándo está en este paso del registro
   activo             boolean not null default true,              -- false = desactivado; con préstamos o comisiones no se puede borrar
   referidor_usuario_id bigint references usuarios(id) on delete restrict,              -- quién refirió: usuario (socio, ejecutivo o Super admin)
   referidor_cliente_id bigint references clientes(id) on delete restrict,              -- o bien otro cliente
   referidor_externo_id bigint references referidores_externos(id) on delete restrict,  -- o bien una persona externa
   origen             origen_cliente not null default 'directo',
-  secciones_a_corregir text,                                     -- secciones marcadas al pedir corrección, separadas por comas
-  mensaje_correccion text,                                       -- lo que ve el cliente al abrir el enlace de corrección
   version            integer not null default 1,                 -- aviso "este cliente cambió mientras lo editabas" (REQ-006)
   creado_por         bigint references usuarios(id) on delete set null,
   creado_en          timestamptz not null default now(),
   actualizado_en     timestamptz not null default now(),
   constraint ck_clientes_nombre check (btrim(nombre) <> ''),
-  constraint ck_clientes_referidor check (num_nonnulls(referidor_usuario_id, referidor_cliente_id, referidor_externo_id) <= 1)
+  constraint ck_clientes_referidor check (num_nonnulls(referidor_usuario_id, referidor_cliente_id, referidor_externo_id) <= 1),
+  constraint ck_clientes_no_autoreferido check (referidor_cliente_id <> id)
 );
--- Cédula única una vez aprobado: los estados reservados 3 ("Por revisar") y 4 ("Corrección pedida") quedan fuera.
-create unique index ux_clientes_cedula on clientes (cedula) where cedula is not null and cedula <> '' and estado_id not in (3, 4);
+-- Cédula única una vez aprobado: las solicitudes (por revisar o con corrección pedida) quedan fuera.
+create unique index ux_clientes_cedula on clientes (cedula) where cedula is not null and cedula <> '' and registro in ('aprobado', 'rechazado');
 create index ix_clientes_estado on clientes (estado_id);
+create index ix_clientes_registro on clientes (registro, registro_desde) where registro <> 'aprobado';   -- solicitudes y pendientes 5 y 7
 create index ix_clientes_recientes on clientes (creado_en desc) where activo;   -- lista de clientes, más recientes primero
-create index ix_clientes_por_asignar on clientes (creado_en) where origen in ('referido', 'enlace_externo');   -- pendiente 4 del dashboard
+create index ix_clientes_por_asignar on clientes (creado_en) where origen = 'enlace_externo' or num_nonnulls(referidor_usuario_id, referidor_cliente_id, referidor_externo_id) = 1;   -- pendiente 4 del dashboard
 create index ix_clientes_referidor_usuario on clientes (referidor_usuario_id) where referidor_usuario_id is not null;
 create index ix_clientes_referidor_cliente on clientes (referidor_cliente_id) where referidor_cliente_id is not null;
 create index ix_clientes_referidor_externo on clientes (referidor_externo_id) where referidor_externo_id is not null;
@@ -238,8 +241,8 @@ create table cliente_perfil (
   ingreso_bruto      numeric(14,2) check (ingreso_bruto >= 0),
   ingreso_neto       numeric(14,2) check (ingreso_neto >= 0),
   banco_salario      text,
-  recibe_salario_bcr boolean,                                    -- el banco de la pregunta está por confirmar
-  traslada_salario_bcr boolean,
+  recibe_salario     boolean,
+  traslada_salario   boolean,                                    -- posibilidad de trasladar el salario
   nota               text,                                       -- nota libre del asesor sobre el cliente
   actualizado_en     timestamptz not null default now()
 );
@@ -357,7 +360,8 @@ create table prestamos (
   creado_por         bigint references usuarios(id) on delete set null,
   creado_en          timestamptz not null default now(),
   actualizado_en     timestamptz not null default now(),
-  constraint ck_prestamos_rebajos check (total_rebajos >= 0 and (monto is null or total_rebajos <= monto))
+  constraint ck_prestamos_rebajos check (total_rebajos >= 0 and (monto is null or total_rebajos <= monto)),
+  constraint uq_prestamos_cliente unique (id, cliente_id)        -- lo usa la comisión para validar su cliente
 );
 create index ix_prestamos_cliente on prestamos (cliente_id);
 create index ix_prestamos_etapa on prestamos (etapa_id);
@@ -407,6 +411,8 @@ create table comisiones (
   fecha_pago         date,                                       -- se llena al llegar al estado final: cuándo se pagó a quien la recibe
   creado_por         bigint references usuarios(id) on delete set null,
   actualizado_en     timestamptz not null default now(),
+  constraint fk_comision_prestamo_cliente foreign key (prestamo_id, cliente_id) references prestamos (id, cliente_id),
+  constraint ck_comision_con_cliente check (prestamo_id is null or cliente_id is not null),
   constraint ck_comision_beneficiario check (num_nonnulls(beneficiario_usuario_id, beneficiario_cliente_id, beneficiario_externo_id) = 1),
   constraint ck_comision_rol check (tipo = 'referidor' or beneficiario_usuario_id is not null),   -- socio y ejecutivo son siempre usuarios
   constraint ck_comision_monto check (monto = round(monto_base * porcentaje / 100, 2))  -- redondeo hacia arriba desde 0.5: por confirmar
@@ -443,6 +449,8 @@ create table enlaces_registro (
   abierto_en         timestamptz,                                -- primera vez que el cliente lo abrió; sin valor = "Pendiente"
   paso_actual        smallint not null default 1 check (paso_actual >= 1),   -- paso del formulario en que va el cliente; solo el número, no los datos
   enviado_en         timestamptz,                                -- cuando el cliente envió el formulario completo; el enlace no se vuelve a usar
+  secciones_a_corregir text,                                     -- solo en enlaces de corrección: secciones marcadas, separadas por comas
+  mensaje_correccion text,                                       -- solo en enlaces de corrección: lo que ve el cliente al abrirlo
   constraint ck_enlace_para_quien check (btrim(para_quien) <> '')
 );
 create index ix_enlaces_cliente on enlaces_registro (cliente_id) where cliente_id is not null;
@@ -490,6 +498,9 @@ begin
   new.version = old.version + 1;
   if new.estado_id is distinct from old.estado_id then
     new.estado_desde = now();
+  end if;
+  if new.registro is distinct from old.registro then
+    new.registro_desde = now();
   end if;
   return new;
 end $$;
@@ -575,6 +586,26 @@ end $$;
 create trigger trg_bitacora_inmutable before update or delete on bitacora  for each row execute function trg_bloquear();
 create trigger trg_comisiones_no_borrar before delete on comisiones         for each row execute function trg_bloquear();
 
+-- Nombres que el sistema reconoce (las vistas y la aplicación buscan por ellos): no se renombran ni se borran.
+-- El resto de la fila (color, descripción, orden) sí se puede editar.
+create function trg_nombre_reservado() returns trigger
+language plpgsql as $$
+begin
+  if tg_op = 'UPDATE' and lower(new.nombre) = lower(old.nombre) then
+    if tg_table_name = 'estados_cliente' then
+      new.reservado = old.reservado;                             -- la marca de reservado no se quita
+    end if;
+    return new;
+  end if;
+  raise exception '"%" es un nombre reservado de %: no se puede renombrar ni borrar', old.nombre, tg_table_name;
+end $$;
+create trigger trg_etapas_reservadas before update or delete on etapas_prestamo
+  for each row when (lower(old.nombre) in ('desembolsado', 'finalizado')) execute function trg_nombre_reservado();
+create trigger trg_estados_cliente_reservados before update or delete on estados_cliente
+  for each row when (old.reservado) execute function trg_nombre_reservado();
+create trigger trg_estados_comision_reservados before update or delete on estados_comision
+  for each row when (lower(old.nombre) in ('pendiente', 'pagado')) execute function trg_nombre_reservado();
+
 -- ---------------------------------------------------------------------
 -- 10. Vistas
 -- ---------------------------------------------------------------------
@@ -630,31 +661,31 @@ union all
 select 4, 'Cliente referido o por enlace sin asignar'::text,
        cl.id, null::bigint, cl.creado_en
 from clientes cl
-join estados_cliente s on s.id = cl.estado_id
-where cl.origen in ('referido', 'enlace_externo')
-  and lower(s.nombre) not in ('por revisar', 'corrección pedida')      -- los clientes en revisión todavía no se asignan
+where (cl.origen = 'enlace_externo' or num_nonnulls(cl.referidor_usuario_id, cl.referidor_cliente_id, cl.referidor_externo_id) = 1)
+  and cl.registro in ('aprobado', 'rechazado')      -- los clientes en revisión todavía no se asignan
+  and cl.activo
   and not exists (select 1 from cliente_colaboradores a where a.cliente_id = cl.id and a.activo)
   and cl.creado_en <= now() - make_interval(days => (select cfg_int('dias_cliente_sin_asignar')))
 union all
 select 5, 'Cliente rechazado sin eliminar'::text,
-       cl.id, null::bigint, cl.estado_desde
+       cl.id, null::bigint, cl.registro_desde
 from clientes cl
-join estados_cliente s on s.id = cl.estado_id
-where lower(s.nombre) = 'rechazado'
-  and cl.estado_desde <= now() - make_interval(days => (select cfg_int('dias_rechazado_sin_eliminar')))
+where cl.registro = 'rechazado'
+  and cl.activo
+  and cl.registro_desde <= now() - make_interval(days => (select cfg_int('dias_rechazado_sin_eliminar')))
 union all
 select 6, 'Préstamo en proceso sin movimiento'::text,
        p.cliente_id, p.id, greatest(p.etapa_desde, p.actualizado_en)
 from prestamos p
 join etapas_prestamo e on e.id = p.etapa_id
+join clientes cl on cl.id = p.cliente_id and cl.activo
 where lower(e.nombre) not in ('desembolsado', 'finalizado')
   and greatest(p.etapa_desde, p.actualizado_en) <= now() - make_interval(hours => (select cfg_int('horas_alerta_inactividad')))
 union all
 select 7, 'Cliente por revisar'::text,
-       cl.id, null::bigint, cl.estado_desde
+       cl.id, null::bigint, cl.registro_desde
 from clientes cl
-join estados_cliente s on s.id = cl.estado_id
-where lower(s.nombre) = 'por revisar'
+where cl.registro = 'por_revisar'
   and cl.activo;
 
 -- ---------------------------------------------------------------------
@@ -671,14 +702,9 @@ insert into etapas_prestamo (nombre, orden, color) values
   ('Desembolsado',        6, 'verde'),    -- cierra el préstamo y dispara el recordatorio de comisión
   ('Finalizado',          7, 'gris');     -- cierra el préstamo; significado exacto: por definir
 
--- Estados del cliente. Los cuatro reservados van primero y sus números se usan en el sistema:
---   1 "Sin definir" (valor por defecto), 2 "Rechazado", 3 "Por revisar" y 4 "Corrección pedida" (registro por enlace).
--- El índice ux_clientes_cedula deja fuera al 3 y al 4.
+-- Clasificación del cliente. "Sin definir" va primero: su id 1 es el valor por defecto.
 insert into estados_cliente (nombre, descripcion, color, reservado) values
-  ('Sin definir',       'Cliente nuevo o recién aprobado, todavía sin clasificar', 'gris',    true),
-  ('Rechazado',         'Cliente descartado por el asesor',                        'rojo',    true),
-  ('Por revisar',       'Envió el formulario de enlace y espera revisión',          'ámbar',   true),
-  ('Corrección pedida', 'El asesor pidió corregir datos al cliente',                'celeste', true);
+  ('Sin definir',       'Cliente nuevo o recién aprobado, todavía sin clasificar', 'gris',    true);
 insert into estados_cliente (nombre, color) values      -- provisionales (por definir)
   ('Apto', 'verde'), ('En revisión', 'ámbar'), ('No apto', 'rojo');
 

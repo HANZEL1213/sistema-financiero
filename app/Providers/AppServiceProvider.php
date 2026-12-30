@@ -52,7 +52,7 @@ class AppServiceProvider extends ServiceProvider
         );
 
         // Números que se muestran en el menú lateral (ej. solicitudes por revisar)
-        // Por ahora de ejemplo; luego: Cliente::sinFiltroVisible()->where('estado_id', Cliente::ESTADO_POR_REVISAR)->count()
+        // Por ahora de ejemplo; luego: Cliente::sinFiltroVisible()->where('registro', Cliente::POR_REVISAR)->count()
         View::share('contadores', [
             'solicitudes' => count(DatosDemo::solicitudes()),
         ]);

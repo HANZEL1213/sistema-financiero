@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 /**
  * Cliente del asesor (tabla `clientes`).
  *
- * - La lista normal NO incluye a los clientes "Por revisar" / "Corrección pedida"
+ * - La lista normal NO incluye a las solicitudes (por revisar o con corrección pedida)
  *   ni a los desactivados: eso lo hace ClienteVisibleScope. Para verlos (bandeja
  *   de Solicitudes) se usa Cliente::sinFiltroVisible().
  * - `codigo` (CL-0001) y `version` los calcula la base de datos: no se escriben.
@@ -21,16 +21,19 @@ class Cliente extends Model
     const CREATED_AT = 'creado_en';
     const UPDATED_AT = 'actualizado_en';
 
-    /* Estados reservados (ids fijos en la base) */
-    const ESTADO_SIN_DEFINIR      = 1;
-    const ESTADO_RECHAZADO        = 2;
-    const ESTADO_POR_REVISAR      = 3;
-    const ESTADO_CORRECCION_PEDIDA = 4;
+    /* Clasificación por defecto (id fijo en la base) */
+    const ESTADO_SIN_DEFINIR = 1;
+
+    /* Valores de la columna `registro`: en qué paso va el cliente */
+    const POR_REVISAR       = 'por_revisar';
+    const CORRECCION_PEDIDA = 'correccion_pedida';
+    const APROBADO          = 'aprobado';
+    const RECHAZADO         = 'rechazado';
 
     protected $fillable = [
-        'nombre', 'apellidos', 'cedula', 'correo', 'estado_id', 'activo',
+        'nombre', 'apellidos', 'cedula', 'correo', 'estado_id', 'registro', 'activo',
         'referidor_usuario_id', 'referidor_cliente_id', 'referidor_externo_id',
-        'origen', 'secciones_a_corregir', 'mensaje_correccion', 'creado_por',
+        'origen', 'creado_por',
     ];
 
     protected function casts(): array
@@ -38,6 +41,7 @@ class Cliente extends Model
         return [
             'activo'       => 'boolean',
             'estado_desde' => 'datetime',
+            'registro_desde' => 'datetime',
             'version'      => 'integer',
         ];
     }
