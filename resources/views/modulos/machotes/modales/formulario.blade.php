@@ -1,15 +1,28 @@
-{{-- Modal: nuevo / editar machote --}}
-<x-modal id="machote" titulo="Nuevo machote" titulo-dinamico="$store.modal.datos.titulo" guardar="Guardar machote" mensaje="Machote guardado (demo)">
-    <x-formulario.campo etiqueta="Nombre" nombre="nombre" placeholder="Machote BAC — Solicitud personal" requerido x-bind:value="$store.modal.datos.nombre ?? ''" />
-    <x-formulario.fila>
-        <x-formulario.selector etiqueta="Banco" nombre="banco" requerido :opciones="array_column($bancos, 'nombre')"
-            x-effect="$el.value = $store.modal.datos.banco ?? {{ \Illuminate\Support\Js::from($bancos[0]['nombre']) }}" />
-        <x-formulario.selector etiqueta="Tipo de archivo" nombre="tipo" :opciones="['PDF', 'DOCX']"
-            x-effect="$el.value = $store.modal.datos.tipo ?? 'PDF'" />
-    </x-formulario.fila>
-    <x-formulario.seccion titulo="Documento (obligatorio)" />
-    <x-zona-archivos texto="Haz clic para adjuntar el documento" ayuda="PDF o DOCX · máx 10 MB" />
+{{-- Modal: nuevo / editar machote. La tabla le pasa la URL y el método (POST o PUT). --}}
+<x-modal id="machote" titulo="Nuevo machote" titulo-dinamico="$store.modal.datos.titulo" guardar="Guardar machote"
+    servidor enctype="multipart/form-data" x-bind:action="$store.modal.datos.url">
+    <input type="hidden" name="_method" x-bind:value="$store.modal.datos.metodo ?? 'POST'">
+    <input type="hidden" name="machote_id" x-bind:value="$store.modal.datos.machote_id ?? ''">
+    <template x-if="$store.modal.datos.errores">
+        <x-nota color="ambar">
+            <template x-for="error in $store.modal.datos.errores" :key="error">
+                <div x-text="error"></div>
+            </template>
+        </x-nota>
+    </template>
+    <x-formulario.campo etiqueta="Nombre" nombre="nombre" placeholder="Machote BAC — Solicitud personal" requerido
+        maxlength="60" x-effect="$el.value = $store.modal.datos.nombre ?? ''" />
+
+    <x-formulario.selector etiqueta="Banco (opcional)" nombre="banco_id" vacio="— Sin banco —"
+        :opciones="$opcionesBanco"
+        x-effect="$el.value = $store.modal.datos.banco_id ?? ''" />
+
+    <x-formulario.seccion titulo="Documento" />
+    <x-zona-archivos nombre="archivo" accept=".pdf,.docx,.xlsx,.jpg,.jpeg,.png" :max-mb="$maxMb"
+        requerido="! $store.modal.datos.archivo"
+        texto="Haz clic para adjuntar el documento" ayuda="PDF, DOCX, XLSX, JPG o PNG · máx {{ $maxMb }} MB" />
     <p class="text-sm text-gray-500" x-show="$store.modal.datos.archivo">
-        Actual: <span class="font-medium text-brand-500" x-text="$store.modal.datos.archivo"></span>
+        Actual: <span class="font-medium text-brand-500" x-text="$store.modal.datos.archivo"></span>.
+        Adjunta otro solo si quieres reemplazarlo.
     </p>
 </x-modal>

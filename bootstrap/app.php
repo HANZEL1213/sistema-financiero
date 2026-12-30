@@ -44,6 +44,12 @@ return Application::configure(basePath: dirname(__DIR__))
             return redirect()->route('dashboard')->with('error', 'No tienes permisos para ver esta sección');
         });
 
+        // Envío más pesado que post_max_size: PHP descarta los datos antes de abrir la sesión,
+        // así que el aviso viaja en la URL. Se vuelve al listado del módulo (/bancos, /machotes…).
+        $exceptions->render(function (\Illuminate\Http\Exceptions\PostTooLargeException $e, Request $request) {
+            return $request->expectsJson() ? null : redirect('/' . $request->segment(1) . '?archivo_grande=1');
+        });
+
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );

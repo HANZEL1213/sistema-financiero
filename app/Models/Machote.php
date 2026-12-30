@@ -17,6 +17,23 @@ class Machote extends Model
         return ['fecha' => 'date'];
     }
 
+    /** Tipo de archivo (PDF, DOCX…): sale de la extensión; la tabla no lo guarda. */
+    public function getTipoAttribute(): string
+    {
+        return strtoupper($this->archivo->extension);
+    }
+
+    /** Valores con los que se llena el formulario de editar. */
+    public function datosFormulario(): array
+    {
+        return [
+            'machote_id' => $this->id,
+            'nombre'     => $this->nombre,
+            'banco_id'   => $this->banco_id,
+            'archivo'    => $this->archivo->nombre_original,
+        ];
+    }
+
     public function banco()
     {
         return $this->belongsTo(Banco::class, 'banco_id');

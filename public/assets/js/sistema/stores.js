@@ -91,12 +91,14 @@ document.addEventListener('alpine:init', () => {
         visible: false,
         texto: '',
         temporizador: null,
+        tipo: 'exito',   // 'exito' (check verde) o 'advertencia' (signo ámbar, dura más)
 
-        mostrar(texto) {
+        mostrar(texto, tipo = 'exito') {
             this.texto = texto;
+            this.tipo = tipo;
             this.visible = true;
             clearTimeout(this.temporizador);
-            this.temporizador = setTimeout(() => (this.visible = false), 2500);
+            this.temporizador = setTimeout(() => (this.visible = false), tipo === 'advertencia' ? 4500 : 2500);
         },
     });
 });
