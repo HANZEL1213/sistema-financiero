@@ -36,7 +36,8 @@ class ConfiguracionTest extends TestCase
             ->assertSee('Desembolsado')                 // etapas_prestamo
             ->assertSee('Sin definir')                  // estados_cliente
             ->assertSee('Más de 2.33 y hasta 3.66')     // buro_rangos
-            ->assertSee('intentos_login_max');          // configuracion
+            ->assertSee('intentos_login_max')           // configuracion
+            ->assertSee('referidor_externo_id');        // tipos de referidor (columnas de clientes)
     }
 
     /* ---------- Etapas del préstamo ---------- */

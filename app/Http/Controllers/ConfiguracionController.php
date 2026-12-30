@@ -9,6 +9,7 @@ use App\Models\Configuracion;
 use App\Models\EstadoCliente;
 use App\Models\EtapaPrestamo;
 use App\Models\Prestamo;
+use App\Models\ReferidorExterno;
 use App\Support\ColoresCatalogo;
 use App\Support\ValoresSistema;
 use Illuminate\Support\Facades\DB;
@@ -20,7 +21,8 @@ use Illuminate\Support\Facades\DB;
  *   - Estados internos: tabla estados_cliente.
  *   - Niveles CIC: tabla buro_rangos (solo lectura).
  *   - Valores del sistema: tabla configuracion.
- *   - Lo demás sigue con DatosDemo hasta su paso.
+ *   - Tipos de referidor: fijos por la tabla clientes (solo lectura, con conteos de la base).
+ *   - Etapas del proceso sigue con DatosDemo (no tiene tabla; pendiente de confirmar).
  */
 class ConfiguracionController extends Controller
 {
@@ -32,7 +34,7 @@ class ConfiguracionController extends Controller
             'estados'        => $this->estadosCliente(),
             'nivelesCic'     => $this->nivelesCic(),
             'valoresSistema' => $this->valoresSistema(),
-            'tiposReferidor' => DatosDemo::tiposReferidor(),
+            'tiposReferidor' => $this->tiposReferidor(),
         ]);
     }
 
@@ -140,5 +142,37 @@ class ConfiguracionController extends Controller
             })
             ->values()
             ->all();
+    }
+
+    /**
+     * Tipos de referidor (solo lectura). No tienen tabla propia: la base los fija con una
+     * columna por tipo en clientes (referidor_usuario_id, referidor_cliente_id, referidor_externo_id)
+     * y solo una puede tener dato. De la base salen los conteos.
+     *   clientes  = cuántos clientes refirió cada tipo
+     *   externos  = personas externas activas en referidores_externos
+     */
+    private function tiposReferidor(): array
+    {
+        $conteo = Cliente::sinFiltroVisible()
+            ->selectRaw('count(referidor_usuario_id) as usuario, count(referidor_cliente_id) as cliente, count(referidor_externo_id) as externo')
+            ->first();
+
+        return [
+            [
+                'tipo' => 'Usuario', 'columna' => 'referidor_usuario_id', 'cuenta' => true, 'color' => 'morado',
+                'descripcion' => 'Alguien con cuenta en el sistema: socio, ejecutivo o Super admin.',
+                'clientes' => (int) $conteo->usuario, 'externos' => null,
+            ],
+            [
+                'tipo' => 'Cliente', 'columna' => 'referidor_cliente_id', 'cuenta' => false, 'color' => 'azul',
+                'descripcion' => 'Otro cliente registrado que recomendó a alguien. Está en el sistema, pero no inicia sesión.',
+                'clientes' => (int) $conteo->cliente, 'externos' => null,
+            ],
+            [
+                'tipo' => 'Externo', 'columna' => 'referidor_externo_id', 'cuenta' => false, 'color' => 'ambar',
+                'descripcion' => 'Persona de fuera que recomienda clientes. Se guarda en referidores_externos; no inicia sesión.',
+                'clientes' => (int) $conteo->externo, 'externos' => ReferidorExterno::where('activo', true)->count(),
+            ],
+        ];
     }
 }
