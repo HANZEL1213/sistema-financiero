@@ -28,6 +28,30 @@ class Banco extends Model
         return ['activo' => 'boolean'];
     }
 
+    /** Lo que se muestra en el cuadro de color de la tabla: las siglas o el inicio del nombre. */
+    public function getInicialesAttribute(): string
+    {
+        return mb_substr($this->siglas ?: $this->nombre, 0, $this->siglas ? 5 : 4);
+    }
+
+    /** Valores con los que se llena el formulario de editar. */
+    public function datosFormulario(): array
+    {
+        return [
+            'banco_id' => $this->id,
+            'nombre'   => $this->nombre,
+            'siglas'   => $this->siglas,
+            'tipo'     => $this->tipo,
+            'activo'   => $this->activo ? '1' : '0',
+        ];
+    }
+
+    /** Lo que necesita el formulario de agregar documento. */
+    public function datosDocumento(): array
+    {
+        return ['banco' => $this->nombre, 'banco_id' => $this->id];
+    }
+
     public function documentos()
     {
         return $this->hasMany(BancoDocumento::class, 'banco_id');

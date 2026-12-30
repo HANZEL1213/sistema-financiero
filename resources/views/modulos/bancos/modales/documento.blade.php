@@ -1,5 +1,4 @@
 {{-- Modal: agregar documento base a un banco. El panel le pasa la URL a la que se envía. --}}
-@php $maxMb = \App\Models\Archivo::maximoMb(); @endphp
 <x-modal id="documentoBanco" titulo="Agregar documento del banco" guardar="Agregar documento" ancho="sm"
     servidor enctype="multipart/form-data" x-bind:action="$store.modal.datos.url">
     <input type="hidden" name="documento_banco_id" x-bind:value="$store.modal.datos.banco_id ?? ''">
